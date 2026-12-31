@@ -1,0 +1,193 @@
+"""One small client for every LLM call: JSON output, retries, rate limits and a disk cache."""
+
+from __future__ import annotations
+
+import copy
+import json
+import os
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import TypeVar
+
+import httpx
+import openai
+from pydantic import BaseModel, ValidationError
+
+from crossword.config import LLM_CACHE_DIR, ModelSpec, ollama_host
+from crossword.llm.cache import DiskCache, request_hash
+from crossword.llm.ratelimit import RateLimiter
+
+T = TypeVar("T", bound=BaseModel)
+Message = dict[str, str]
+
+MAX_ATTEMPTS = 3
+CHARS_PER_TOKEN = 3.5  # deliberately low, so token estimates err on the high side
+_COMPAT_ENDPOINTS = {
+    "cerebras": ("https://api.cerebras.ai/v1", "CEREBRAS_API_KEY"),
+    "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY"),
+}
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+class InvalidOutputError(LLMError):
+    """The model answered, but never with JSON we can use."""
+
+
+@dataclass(frozen=True)
+class RawReply:
+    text: str
+    prompt_tokens: int
+    output_tokens: int
+
+
+@dataclass(frozen=True)
+class Usage:
+    prompt_hash: str
+    prompt_tokens: int
+    output_tokens: int
+    cached: bool
+    seconds: float
+
+
+def strict_schema(model: type[BaseModel]) -> dict:
+    """JSON schema with every field required and no extras, as strict modes demand."""
+
+    def tidy(node):
+        if isinstance(node, dict):
+            node = {k: tidy(v) for k, v in node.items() if k != "default" and not (k == "title" and isinstance(v, str))}
+            if node.get("type") == "object" and "properties" in node:
+                node["additionalProperties"] = False
+                node["required"] = list(node["properties"])
+            return node
+        return [tidy(v) for v in node] if isinstance(node, list) else node
+
+    return tidy(copy.deepcopy(model.model_json_schema()))
+
+
+def estimate_tokens(messages: list[Message]) -> int:
+    return int(sum(len(m["content"]) for m in messages) / CHARS_PER_TOKEN) + 1
+
+
+def _call_compat(spec: ModelSpec, messages: list[Message], name: str, schema: dict, seed: int) -> RawReply:
+    base_url, key_name = _COMPAT_ENDPOINTS[spec.provider]
+    api_key = os.getenv(key_name)
+    if not api_key:
+        raise LLMError(f"{key_name} is not set. Add it to .env")
+    client = openai.OpenAI(base_url=base_url, api_key=api_key, max_retries=5, timeout=180)
+    reply = client.chat.completions.create(
+        model=spec.model,
+        messages=messages,
+        temperature=spec.temperature,
+        seed=seed,
+        max_completion_tokens=spec.max_output_tokens,
+        response_format={"type": "json_schema", "json_schema": {"name": name, "strict": True, "schema": schema}},
+        **spec.options,
+    )
+    if reply.choices[0].finish_reason == "length":
+        raise LLMError(f"{spec.model} ran out of output tokens ({spec.max_output_tokens})")
+    return RawReply(reply.choices[0].message.content or "", reply.usage.prompt_tokens, reply.usage.completion_tokens)
+
+
+def _call_ollama(spec: ModelSpec, messages: list[Message], name: str, schema: dict, seed: int) -> RawReply:
+    options = dict(spec.options)
+    think = options.pop("think", False)
+    body = {
+        "model": spec.model,
+        "messages": messages,
+        "stream": False,
+        "think": think,
+        "truncate": False,  # fail loudly instead of silently dropping part of the prompt
+        "format": schema,
+        "keep_alive": "30m",
+        "options": {**options, "temperature": spec.temperature, "seed": seed, "num_predict": spec.max_output_tokens},
+    }
+    try:
+        response = httpx.post(f"{ollama_host()}/api/chat", json=body, timeout=600)
+    except httpx.HTTPError as exc:
+        raise LLMError(f"Ollama did not answer ({type(exc).__name__}). Is it running?") from exc
+    if response.status_code != 200:
+        raise LLMError(f"Ollama returned {response.status_code}: {response.text[:200]}")
+    data = response.json()
+    return RawReply(data["message"]["content"], data.get("prompt_eval_count", 0), data.get("eval_count", 0))
+
+
+_PROVIDERS: dict[str, Callable[..., RawReply]] = {
+    "cerebras": _call_compat,
+    "groq": _call_compat,
+    "ollama": _call_ollama,
+}
+
+
+class LLMClient:
+    """Returns validated objects. `use_cache=False` skips reading the cache (for live demos).
+
+    `preflight` runs once, just before the first real call. Cached runs never need it.
+    """
+
+    def __init__(
+        self,
+        spec: ModelSpec,
+        cache: DiskCache | None = None,
+        use_cache: bool = True,
+        preflight: Callable[[], object] | None = None,
+    ):
+        self.spec = spec
+        self.cache = cache or DiskCache(LLM_CACHE_DIR)
+        self.use_cache = use_cache
+        self.limiter = RateLimiter(spec.requests_per_minute, spec.tokens_per_minute)
+        self.last_usage: Usage | None = None
+        self._preflight = preflight
+
+    def ask(self, messages: list[Message], output: type[T]) -> T:
+        self.last_usage = None  # never report an earlier call's cost if this one fails
+        schema = strict_schema(output)
+        key = request_hash(
+            {
+                "provider": self.spec.provider,
+                "model": self.spec.model,
+                "messages": messages,
+                "schema": schema,
+                "temperature": self.spec.temperature,
+                "seed": self.spec.seed,
+                "max_output_tokens": self.spec.max_output_tokens,
+                "options": self.spec.options,
+                "revision": self.spec.revision,
+            }
+        )
+        if self.use_cache and (hit := self.cache.get(key)):
+            self.last_usage = Usage(key, hit["prompt_tokens"], hit["output_tokens"], True, 0.0)
+            return output.model_validate_json(hit["output"])
+
+        if self._preflight:
+            self._preflight()
+            self._preflight = None
+        started = time.monotonic()
+        parsed, reply = self._ask_provider(messages, output, schema)
+        self.last_usage = Usage(key, reply.prompt_tokens, reply.output_tokens, False, time.monotonic() - started)
+        self.cache.put(
+            key,
+            {
+                "model": self.spec.model,
+                "output": reply.text,
+                "prompt_tokens": reply.prompt_tokens,
+                "output_tokens": reply.output_tokens,
+            },
+        )
+        return parsed
+
+    def _ask_provider(self, messages: list[Message], output: type[T], schema: dict) -> tuple[T, RawReply]:
+        call = _PROVIDERS[self.spec.provider]
+        problem: Exception | None = None
+        for attempt in range(MAX_ATTEMPTS):
+            self.limiter.acquire(estimate_tokens(messages) + self.spec.max_output_tokens)
+            # At temperature 0 the same seed would repeat the same bad output, so step it.
+            reply = call(self.spec, messages, output.__name__, schema, self.spec.seed + attempt)
+            try:
+                return output.model_validate_json(reply.text), reply
+            except (ValidationError, json.JSONDecodeError) as exc:
+                problem = exc
+        raise InvalidOutputError(f"{self.spec.model} gave invalid JSON {MAX_ATTEMPTS} times: {problem}")
