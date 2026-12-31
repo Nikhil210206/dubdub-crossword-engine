@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.DS_Store
+# LLM cache and news hold or depend on article text, so they are never committed.
+# runs/, state/ and outputs/ are committed on purpose: they are the evidence.
+.cache/
+data/news/
