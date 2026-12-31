@@ -13,7 +13,7 @@ A creator agent that turns a day's news into a 9×9, 8-word crossword and learns
   - guesses every open clue, then plays the surest guess that fits
   - instant right/wrong feedback, and crossing letters fill in
   - stops at its miss limit
-- **Creator's player model:** Beta-Binomial solve-rates in 6 shared buckets (reads full article or not × easy/hard clue × answer in headline), with a small per-persona adjustment. It's stable with only 24 observations per round, and it tracks uncertainty. Words never attempted because of a give-up are censored.
+- **Creator's player model:** Beta-Binomial solve-rates in 6 shared buckets (reads full article or not × easy/hard clue × answer in headline), where a persona's own results count in full and the other two count half. It's stable with only 24 observations per round, and it tracks uncertainty. Words never attempted because of a give-up are censored.
 - **Optimising for the target directly:** searches grid layouts × easy/hard clue variants to maximise each persona's exact P(5–6 solved). Every puzzle must have a word for each fan and no word nobody can solve, because "6 easy + 2 impossible" scores just as well but is dull to play.
 - **3-level self-improvement:** calibrate the model → re-plan the mix → reflect and rewrite clue lessons. All automatic and versioned per round.
 
@@ -26,6 +26,7 @@ A creator agent that turns a day's news into a 9×9, 8-word crossword and learns
 - A pure "LLM, make it easier" loop with no model: you can't check whether it learned anything.
 
 ## What the creator learned
+- Set expectations honestly: on synthetic players, learning helped a lot when the players differed from the starting beliefs and slightly hurt when those beliefs were already right. (Tested in `tests/test_learning.py`; replace with real results.)
 - Biggest shifts in the player model: …
 - Final lessons list: …
 

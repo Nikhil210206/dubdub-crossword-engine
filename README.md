@@ -27,4 +27,6 @@ python -m crossword play --puzzle starter/sample_puzzle.json --news tests/fixtur
 - A guess that cannot fit (wrong length or clashing letters) gets one retry, then counts as an empty guess. The rejected guesses are not part of the puzzle file.
 - `gave_up` is true when the miss limit is reached, even if that happens on the last word. The official checker requires this.
 - Articles on `other` topics are headline-only for all three personas.
+- The creator's odds assume the player tries its likeliest words first and that words are solved independently.
+- "No word that nobody is expected to solve" means at least one persona has a predicted chance of 50% or more.
 - (Add more as they come up.)

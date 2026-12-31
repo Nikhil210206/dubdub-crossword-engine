@@ -75,6 +75,13 @@ PRIOR_SOLVE_RATE: dict[tuple[bool, str, bool | None], float] = {
     (False, "hard", False): 0.15,
 }
 PRIOR_WEIGHT = 4.0  # each starting rate counts as this many observations
+# All personas share one underlying model, so their results inform each other, at half weight.
+BORROW_WEIGHT = 0.5
+
+# --- Choosing a puzzle ---
+LAYOUTS_PER_PUZZLE = 1_000
+MIN_BEST_RATE = 0.5  # at least one persona must be this likely to solve every word
+MAX_WORDS_PER_ARTICLE = 2
 
 # --- Seeds ---
 SUBMISSION_SEED = 0  # submitted puzzles always use this one

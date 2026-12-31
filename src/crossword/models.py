@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 Topic = Literal["sports", "entertainment", "current_affairs", "other"]
 Direction = Literal["across", "down"]
+Level = Literal["easy", "hard"]
 PersonaName = Literal["sports_fan", "entertainment_fan", "current_affairs_fan"]
 
 
@@ -25,6 +26,17 @@ class Article(StrictModel):
     source: str
     published_date: str  # IST calendar day
     body: str
+
+
+class Candidate(StrictModel):
+    """A possible answer from the day's news, with the clue variants that passed every check."""
+
+    answer: str = Field(pattern=r"^[A-Z]{3,9}$")
+    topic: Topic
+    article_id: str
+    evidence: str
+    in_headline: bool
+    clues: dict[Level, str] = Field(min_length=1)
 
 
 class Source(StrictModel):
