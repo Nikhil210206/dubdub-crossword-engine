@@ -1,0 +1,3 @@
+# The starter files and the player's code are checked by hash, so their bytes must not change on Windows.
+*.py text eol=lf
+starter/* -text

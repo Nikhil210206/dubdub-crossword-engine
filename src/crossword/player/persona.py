@@ -13,6 +13,7 @@ from crossword.models import Article, Play, Puzzle, StrictModel, Word
 from crossword.player.engine import ClueView, Game, PuzzleView, guess_problem
 from crossword.player.identity import verify_player_model
 from crossword.player.prompts import puzzle_prompt, reading_prompt
+from crossword.text import fold_accents
 
 
 class Move(StrictModel):
@@ -48,7 +49,7 @@ def move_schema(word_ids: Sequence[str]) -> type[BaseModel]:
 
 
 def _clean(guess: str) -> str:
-    return re.sub(r"[^A-Z]", "", guess.upper())
+    return re.sub(r"[^A-Z]", "", fold_accents(guess).upper())
 
 
 PASS = Guess(guess="", confidence=0)

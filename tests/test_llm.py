@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import httpx
+import openai
 import pytest
 from pydantic import BaseModel
 
@@ -52,6 +54,14 @@ def test_live_mode_skips_the_cache(tmp_path, fake):
     assert len(calls) == 2
 
 
+def test_live_mode_leaves_saved_replies_alone(tmp_path, fake):
+    _, replies = fake
+    replies[:] = ['{"value": 1, "items": []}', '{"value": 2, "items": []}']
+    LLMClient(SPEC, DiskCache(tmp_path)).ask(MESSAGES, Answer)
+    assert LLMClient(SPEC, DiskCache(tmp_path), use_cache=False).ask(MESSAGES, Answer).value == 2
+    assert LLMClient(SPEC, DiskCache(tmp_path)).ask(MESSAGES, Answer).value == 1
+
+
 def test_cache_never_stores_the_prompt(tmp_path, fake):
     LLMClient(SPEC, DiskCache(tmp_path)).ask(MESSAGES, Answer)
     files = list(tmp_path.rglob("*.json"))
@@ -75,6 +85,25 @@ def test_missing_key_gives_a_clear_error(tmp_path, monkeypatch):
         LLMClient(spec, DiskCache(tmp_path)).ask(MESSAGES, Answer)
 
 
+@pytest.mark.parametrize("status, kind", [(401, "AuthenticationError"), (404, "NotFoundError")])
+def test_a_provider_error_is_explained_without_repeating_the_key(tmp_path, monkeypatch, status, kind):
+    key = "test-key-value"
+    reply = httpx.MockTransport(lambda request: httpx.Response(status, json={"error": {"message": f"Wrong key {key}"}}))
+    real = openai.OpenAI
+    monkeypatch.setattr(openai, "OpenAI", lambda **kw: real(**kw, http_client=httpx.Client(transport=reply)))
+    monkeypatch.setenv("CEREBRAS_API_KEY", key)
+    spec = ModelSpec(provider="cerebras", model="m", max_output_tokens=10)
+    with pytest.raises(LLMError, match=f"{kind}, HTTP {status}") as caught:
+        LLMClient(spec, DiskCache(tmp_path)).ask(MESSAGES, Answer)
+    assert key not in str(caught.value)
+
+
+def test_a_prompt_too_big_for_the_rate_limit_is_an_llm_error(tmp_path):
+    spec = ModelSpec(provider="groq", model="m", max_output_tokens=90, tokens_per_minute=80)
+    with pytest.raises(LLMError, match="split it"):
+        LLMClient(spec, DiskCache(tmp_path)).ask(MESSAGES, Answer)
+
+
 def test_any_setting_change_changes_the_cache_key():
     base = {"model": "a", "temperature": 0.0, "messages": MESSAGES}
     assert request_hash(base) == request_hash(json.loads(json.dumps(base)))
@@ -86,6 +115,14 @@ def test_strict_schema_requires_every_field_and_keeps_fields_named_title():
     inner = schema["$defs"]["Inner"]
     assert schema["required"] == ["value", "items"] and schema["additionalProperties"] is False
     assert inner["required"] == ["title", "note"] and "title" in inner["properties"]
+
+
+def test_strict_schema_keeps_a_field_named_default():
+    class Setting(BaseModel):
+        default: int = 3
+
+    schema = strict_schema(Setting)
+    assert schema["required"] == ["default"] and schema["properties"]["default"] == {"type": "integer"}
 
 
 class FakeClock:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -102,23 +102,20 @@ class ModelSpec:
     tokens_per_minute: int | None = None
 
 
-# Free-tier limits read from the providers' docs on 31 Dec 2026.
-_CREATOR_LIMITS = {"cerebras": (5, 30_000), "groq": (10, 8_000)}
+# Free-tier limits read from the providers' docs on 31 Dec 2026. Each call reserves its full
+# output allowance, so that must leave room for the prompt inside the per-minute limit.
+_CREATORS = {
+    "cerebras": ModelSpec("cerebras", "gpt-oss-120b", 8_000, requests_per_minute=5, tokens_per_minute=30_000),
+    "groq": ModelSpec("groq", "openai/gpt-oss-120b", 3_000, requests_per_minute=10, tokens_per_minute=8_000),
+}
 
 
 def creator_spec() -> ModelSpec:
     provider = os.getenv("CREATOR_PROVIDER") or "cerebras"
-    if provider not in _CREATOR_LIMITS:
-        raise ValueError(f"CREATOR_PROVIDER must be one of {sorted(_CREATOR_LIMITS)}, not {provider!r}")
-    rpm, tpm = _CREATOR_LIMITS[provider]
-    return ModelSpec(
-        provider=provider,
-        model=os.getenv("CREATOR_MODEL") or "gpt-oss-120b",
-        max_output_tokens=8_000,
-        options={"reasoning_effort": "medium"},
-        requests_per_minute=rpm,
-        tokens_per_minute=tpm,
-    )
+    if provider not in _CREATORS:
+        raise ValueError(f"CREATOR_PROVIDER must be one of {sorted(_CREATORS)}, not {provider!r}")
+    spec = _CREATORS[provider]
+    return replace(spec, model=os.getenv("CREATOR_MODEL") or spec.model, options={"reasoning_effort": "medium"})
 
 
 # The player is frozen: nothing here is read from the environment. The digest pins
@@ -134,4 +131,8 @@ PLAYER_SPEC = ModelSpec(
 
 
 def ollama_host() -> str:
-    return (os.getenv("OLLAMA_HOST") or "http://localhost:11434").rstrip("/")
+    """Accepts what Ollama itself accepts: a full URL, host:port, or just a host."""
+    host = (os.getenv("OLLAMA_HOST") or "localhost:11434").rstrip("/")
+    if "://" in host:
+        return host
+    return f"http://{host}" if ":" in host else f"http://{host}:11434"

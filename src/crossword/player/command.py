@@ -9,10 +9,10 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from crossword.checker import require_valid, stub_plays
-from crossword.config import PERSONAS, TARGET_BAND, WORDS_PER_PUZZLE
+from crossword.config import PERSONAS, STARTER_DIR, TARGET_BAND, WORDS_PER_PUZZLE
 from crossword.models import Play, Puzzle
 from crossword.news.corpus import day_path, load_day
-from crossword.player.engine import Game
+from crossword.player.engine import Game, clue_leaks
 from crossword.player.fingerprint import require_frozen_player
 from crossword.player.persona import Move, PersonaPlayer, player_client
 
@@ -24,13 +24,24 @@ class PlayInputError(ValueError):
 
 
 def _load(puzzle_path: Path, news_path: Path | None):
-    if not puzzle_path.exists():
+    if not puzzle_path.is_file():
         raise PlayInputError(f"no puzzle at {puzzle_path}")
-    raw = json.loads(puzzle_path.read_text(encoding="utf-8"))
+    try:
+        raw = json.loads(puzzle_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise PlayInputError(f"{puzzle_path} is not valid JSON: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise PlayInputError(f"{puzzle_path} does not hold a puzzle")
     require_valid({**raw, "plays": stub_plays()})  # the gate: nothing invalid is ever played
-    puzzle = Puzzle.model_validate(raw)
+    try:
+        puzzle = Puzzle.model_validate(raw)
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        raise PlayInputError(f"{puzzle_path}: {'.'.join(map(str, first['loc']))}: {first['msg']}") from exc
+    if leaks := clue_leaks(puzzle.words):
+        raise PlayInputError("clues give away answers: " + ", ".join(f"{i} contains {answer}" for i, answer in leaks))
     path = news_path or day_path(puzzle.news_date)
-    if not path.exists():
+    if not path.is_file():
         raise PlayInputError(f"no news at {path}. Run `fetch` for {puzzle.news_date} first, or pass --news")
     try:
         day = load_day(path)
@@ -39,6 +50,14 @@ def _load(puzzle_path: Path, news_path: Path | None):
     if day.news_date != puzzle.news_date:
         raise PlayInputError(f"the puzzle is from {puzzle.news_date} but the news is from {day.news_date}")
     return puzzle, day
+
+
+def _require_safe_output(out: Path, puzzle_path: Path) -> None:
+    # samefile, not string comparison: macOS treats Starter/ and starter/ as the same folder.
+    if out.exists() and puzzle_path.exists() and out.samefile(puzzle_path):
+        raise PlayInputError("--out must not be the puzzle file itself")
+    if any(folder.exists() and folder.samefile(STARTER_DIR) for folder in out.resolve().parents):
+        raise PlayInputError("--out must not be inside starter/, which holds the official files")
 
 
 def describe_move(number: int, move: Move, game: Game) -> str:
@@ -65,8 +84,8 @@ def play_file(
         raise PlayInputError(f"unknown persona {names}; choose from {[p.name for p in PERSONAS]} or all")
     if out and len(personas) < len(PERSONAS):
         raise PlayInputError("--out needs all three personas, because the file format does")
-    if out and out.resolve() == puzzle_path.resolve():
-        raise PlayInputError("--out must not be the puzzle file itself")
+    if out:
+        _require_safe_output(out, puzzle_path)
     require_frozen_player()
     puzzle, day = _load(puzzle_path, news)
     client = player_client(use_cache=not live)

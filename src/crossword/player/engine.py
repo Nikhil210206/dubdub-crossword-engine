@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Sequence
 
 from crossword.config import GRID_SIZE
 from crossword.models import Attempt, Play, StrictModel, Word
+from crossword.text import gives_away
 
 UNKNOWN = "_"
 
@@ -29,13 +29,9 @@ class PuzzleView(StrictModel):
     clues: list[ClueView]
 
 
-def _letters_only(text: str) -> str:
-    return re.sub(r"[^a-z]", "", text.lower())
-
-
 def clue_leaks(words: Sequence[Word]) -> list[tuple[str, str]]:
-    """(clue id, answer) for every answer found inside any clue, using the checker's letters-only rule."""
-    return [(w.id, other.answer) for w in words for other in words if other.answer.lower() in _letters_only(w.clue)]
+    """(clue id, answer) for every answer found inside any clue."""
+    return [(w.id, other.answer) for w in words for other in words if gives_away(w.clue, other.answer)]
 
 
 def guess_problem(pattern: str, guess: str) -> str | None:

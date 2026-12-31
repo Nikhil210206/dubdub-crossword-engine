@@ -58,6 +58,36 @@ def test_missing_or_wrong_day_news_is_explained(run, tmp_path, monkeypatch):
     assert "but the news is from 2026-12-18" in run("--puzzle", SAMPLE, "--news", tmp_path / "other.json").output
 
 
+def _with_clue(clue):
+    puzzle = json.loads(SAMPLE.read_text())
+    puzzle["words"][0]["clue"] = clue
+    return json.dumps(puzzle)
+
+
+@pytest.mark.parametrize(
+    "text, message",
+    [
+        ("{oops", "is not valid JSON"),
+        ("[]", "does not hold a puzzle"),
+        (json.dumps({**json.loads(SAMPLE.read_text()), "note": "x"}), "note"),
+        (_with_clue("Preview starring an actor"), "contains ACTOR"),
+    ],
+)
+def test_bad_puzzle_files_are_explained(run, tmp_path, text, message):
+    (tmp_path / "bad.json").write_text(text)
+    result = run("--puzzle", tmp_path / "bad.json", "--news", NEWS)
+    assert result.exit_code == 1 and isinstance(result.exception, SystemExit)
+    assert message in result.output
+
+
+def test_nothing_is_ever_saved_into_the_starter_folder(run, tmp_path, monkeypatch):
+    starter = tmp_path / "starter"
+    starter.mkdir()
+    monkeypatch.setattr(command, "STARTER_DIR", starter)
+    result = run("--puzzle", SAMPLE, "--news", NEWS, "--out", starter / "sub" / "x.json")
+    assert result.exit_code == 1 and "starter/" in result.output and not list(starter.iterdir())
+
+
 def test_an_invalid_puzzle_is_never_played(run, tmp_path):
     bad = json.loads(SAMPLE.read_text())
     bad["words"][0]["clue"] = "The trailer itself"

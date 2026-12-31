@@ -128,6 +128,16 @@ def test_a_clue_never_contains_another_answer_from_the_puzzle():
     assert not (a in plan.levels and b in plan.levels and plan.levels[a] == first.levels[a])
 
 
+def test_a_clue_never_contains_its_own_answer_even_with_an_accent():
+    candidates = make_candidates(3)
+    layouts = layouts_for(candidates)
+    target = next(a for a in choose_puzzle(layouts, candidates, PlayerModel()).layout.answers if "E" in a)
+    leaky = {"easy": f"x {target.replace('E', 'é', 1)}", "hard": "2"}
+    changed = [c.model_copy(update={"clues": leaky}) if c.answer == target else c for c in candidates]
+    only_target = [layout for layout in layouts if target in layout.answers]
+    assert choose_puzzle(only_target, changed, PlayerModel()).levels[target] == "hard"
+
+
 def test_a_candidate_with_one_usable_clue_only_uses_that_one():
     candidates = make_candidates(4, clues={"easy": "1"})
     plan = choose_puzzle(layouts_for(candidates), candidates, PlayerModel())

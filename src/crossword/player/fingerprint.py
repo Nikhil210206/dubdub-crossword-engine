@@ -8,22 +8,22 @@ from pathlib import Path
 
 from crossword.config import PERSONAS, PLAYER_SPEC
 from crossword.llm.cache import request_hash
-from crossword.llm.client import strict_schema
+from crossword.llm.client import MAX_ATTEMPTS, ollama_body, strict_schema
 from crossword.models import Article
 from crossword.player.engine import ClueView, PuzzleView
 from crossword.player.persona import move_schema
 from crossword.player.prompts import puzzle_prompt, reading_prompt
 
 # Re-pin only on dev days, and never once the official training run has started.
-FROZEN_FINGERPRINT = "bc303a6277fcf8a83a9d27b9042b7c5c27477c267ed062789d40b4072e774fe6"
+FROZEN_FINGERPRINT = "2efe5af7c8519a4516675ade0e8f67062a5fa554a3e418c8da0678c1dabf5727"
 
 
 # How the player plays is code as well as prompts, so these files are part of the hash.
-PLAYER_SOURCES = ("engine.py", "persona.py", "prompts.py")
+PLAYER_SOURCES = ("player/engine.py", "player/persona.py", "player/prompts.py", "text.py")
 
 
 def _source_hashes() -> dict[str, str]:
-    folder = Path(__file__).parent
+    folder = Path(__file__).parents[1]
     return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in PLAYER_SOURCES}
 
 
@@ -53,6 +53,8 @@ def player_fingerprint() -> str:
             "puzzle": puzzle_prompt(view),
             "retry": puzzle_prompt(view, "example problem"),
             "schema": strict_schema(move_schema(["1A", "2D"])),
+            "request": ollama_body(PLAYER_SPEC, [{"role": "user", "content": "example"}], {}, PLAYER_SPEC.seed),
+            "tries": MAX_ATTEMPTS,
             "sources": _source_hashes(),
         }
     )

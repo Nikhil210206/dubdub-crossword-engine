@@ -56,9 +56,11 @@ class Usage:
 def strict_schema(model: type[BaseModel]) -> dict:
     """JSON schema with every field required and no extras, as strict modes demand."""
 
-    def tidy(node):
+    def tidy(node, names: bool = False):
         if isinstance(node, dict):
-            node = {k: tidy(v) for k, v in node.items() if k != "default" and not (k == "title" and isinstance(v, str))}
+            if names:  # the keys here are field names, so "title" and "default" are kept
+                return {k: tidy(v) for k, v in node.items()}
+            node = {k: tidy(v, k in ("properties", "$defs")) for k, v in node.items() if k not in ("title", "default")}
             if node.get("type") == "object" and "properties" in node:
                 node["additionalProperties"] = False
                 node["required"] = list(node["properties"])
@@ -78,24 +80,31 @@ def _call_compat(spec: ModelSpec, messages: list[Message], name: str, schema: di
     if not api_key:
         raise LLMError(f"{key_name} is not set. Add it to .env")
     client = openai.OpenAI(base_url=base_url, api_key=api_key, max_retries=5, timeout=180)
-    reply = client.chat.completions.create(
-        model=spec.model,
-        messages=messages,
-        temperature=spec.temperature,
-        seed=seed,
-        max_completion_tokens=spec.max_output_tokens,
-        response_format={"type": "json_schema", "json_schema": {"name": name, "strict": True, "schema": schema}},
-        **spec.options,
-    )
+    try:
+        reply = client.chat.completions.create(
+            model=spec.model,
+            messages=messages,
+            temperature=spec.temperature,
+            seed=seed,
+            max_completion_tokens=spec.max_output_tokens,
+            response_format={"type": "json_schema", "json_schema": {"name": name, "strict": True, "schema": schema}},
+            **spec.options,
+        )
+    except openai.OpenAIError as exc:
+        # Type and status only: a provider's own message can repeat part of the key.
+        status = getattr(exc, "status_code", None)
+        reason = type(exc).__name__ + (f", HTTP {status}" if status else "")
+        raise LLMError(f"{spec.provider} call to {spec.model} failed ({reason})") from None
     if reply.choices[0].finish_reason == "length":
         raise LLMError(f"{spec.model} ran out of output tokens ({spec.max_output_tokens})")
     return RawReply(reply.choices[0].message.content or "", reply.usage.prompt_tokens, reply.usage.completion_tokens)
 
 
-def _call_ollama(spec: ModelSpec, messages: list[Message], name: str, schema: dict, seed: int) -> RawReply:
+def ollama_body(spec: ModelSpec, messages: list[Message], schema: dict, seed: int) -> dict:
+    """The exact request sent to Ollama. It is part of the player's frozen hash."""
     options = dict(spec.options)
     think = options.pop("think", False)
-    body = {
+    return {
         "model": spec.model,
         "messages": messages,
         "stream": False,
@@ -105,8 +114,11 @@ def _call_ollama(spec: ModelSpec, messages: list[Message], name: str, schema: di
         "keep_alive": "30m",
         "options": {**options, "temperature": spec.temperature, "seed": seed, "num_predict": spec.max_output_tokens},
     }
+
+
+def _call_ollama(spec: ModelSpec, messages: list[Message], name: str, schema: dict, seed: int) -> RawReply:
     try:
-        response = httpx.post(f"{ollama_host()}/api/chat", json=body, timeout=600)
+        response = httpx.post(f"{ollama_host()}/api/chat", json=ollama_body(spec, messages, schema, seed), timeout=600)
     except httpx.HTTPError as exc:
         raise LLMError(f"Ollama did not answer ({type(exc).__name__}). Is it running?") from exc
     if response.status_code != 200:
@@ -123,7 +135,7 @@ _PROVIDERS: dict[str, Callable[..., RawReply]] = {
 
 
 class LLMClient:
-    """Returns validated objects. `use_cache=False` skips reading the cache (for live demos).
+    """Returns validated objects. `use_cache=False` neither reads nor changes saved replies (for live demos).
 
     `preflight` runs once, just before the first real call. Cached runs never need it.
     """
@@ -168,22 +180,24 @@ class LLMClient:
         started = time.monotonic()
         parsed, reply = self._ask_provider(messages, output, schema)
         self.last_usage = Usage(key, reply.prompt_tokens, reply.output_tokens, False, time.monotonic() - started)
-        self.cache.put(
-            key,
-            {
+        if self.use_cache:
+            entry = {
                 "model": self.spec.model,
                 "output": reply.text,
                 "prompt_tokens": reply.prompt_tokens,
                 "output_tokens": reply.output_tokens,
-            },
-        )
+            }
+            self.cache.put(key, entry)
         return parsed
 
     def _ask_provider(self, messages: list[Message], output: type[T], schema: dict) -> tuple[T, RawReply]:
         call = _PROVIDERS[self.spec.provider]
         problem: Exception | None = None
         for attempt in range(MAX_ATTEMPTS):
-            self.limiter.acquire(estimate_tokens(messages) + self.spec.max_output_tokens)
+            try:
+                self.limiter.acquire(estimate_tokens(messages) + self.spec.max_output_tokens)
+            except ValueError as exc:
+                raise LLMError(f"{self.spec.provider}: {exc}") from exc
             # At temperature 0 the same seed would repeat the same bad output, so step it.
             reply = call(self.spec, messages, output.__name__, schema, self.spec.seed + attempt)
             try:

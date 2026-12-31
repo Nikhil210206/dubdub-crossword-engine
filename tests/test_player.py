@@ -200,6 +200,9 @@ def test_the_fingerprint_notices_prompt_and_setting_changes(monkeypatch):
     monkeypatch.setattr(prompts, "PUZZLE_TEMPLATE", prompts.PUZZLE_TEMPLATE + " ")
     assert player_fingerprint() != before
     monkeypatch.undo()
+    with monkeypatch.context() as patch:
+        patch.setattr(fingerprint, "ollama_body", lambda *args: {"truncate": True})
+        assert player_fingerprint() != before
     monkeypatch.setattr(fingerprint, "_source_hashes", lambda: {"persona.py": "edited"})
     assert player_fingerprint() != before
 

@@ -15,7 +15,7 @@ from crossword.creator.grid import Layout, build_layouts_parallel
 from crossword.creator.player_model import PlayerModel, bucket_for
 from crossword.creator.simulate import simulate
 from crossword.models import Candidate, Level, StrictModel
-from crossword.text import letters_only
+from crossword.text import gives_away
 
 LEVELS: tuple[Level, ...] = ("easy", "hard")
 Rates = tuple[float, ...]  # one solve chance per persona, in PERSONAS order
@@ -59,13 +59,10 @@ def _fits_the_brief(words: Sequence[Candidate]) -> bool:
     return all(p.topic in topics for p in PERSONAS) and most_from_one_article <= MAX_WORDS_PER_ARTICLE
 
 
-def _usable_levels(word: Candidate, others: Sequence[Candidate]) -> list[Level]:
-    """Clue variants that don't contain any other answer in the same puzzle."""
+def _usable_levels(word: Candidate, puzzle: Sequence[Candidate]) -> list[Level]:
+    """Clue variants that don't contain any answer in the puzzle, the word's own included."""
     return [
-        level
-        for level in LEVELS
-        if level in word.clues
-        and not any(o.answer.lower() in letters_only(word.clues[level]) for o in others if o is not word)
+        level for level in LEVELS if level in word.clues and not any(gives_away(word.clues[level], w.answer) for w in puzzle)
     ]
 
 

@@ -46,6 +46,29 @@ def test_personas_match_the_official_miss_limits():
     assert {p.name: p.miss_limit for p in config.PERSONAS} == _official_check().__globals__["LIMIT"]
 
 
+@pytest.mark.parametrize("provider, model", [("cerebras", "gpt-oss-120b"), ("groq", "openai/gpt-oss-120b")])
+def test_each_creator_provider_leaves_room_for_a_prompt(monkeypatch, provider, model):
+    monkeypatch.setenv("CREATOR_PROVIDER", provider)
+    monkeypatch.delenv("CREATOR_MODEL", raising=False)
+    spec = config.creator_spec()
+    assert (spec.provider, spec.model) == (provider, model)
+    assert spec.tokens_per_minute - spec.max_output_tokens >= 4_000
+
+
+@pytest.mark.parametrize(
+    "value, url",
+    [
+        ("", "http://localhost:11434"),
+        ("127.0.0.1:11434", "http://127.0.0.1:11434"),
+        ("0.0.0.0", "http://0.0.0.0:11434"),
+        ("https://box.example/", "https://box.example"),
+    ],
+)
+def test_ollama_host_accepts_the_forms_ollama_does(monkeypatch, value, url):
+    monkeypatch.setenv("OLLAMA_HOST", value)
+    assert config.ollama_host() == url
+
+
 def test_player_settings_ignore_the_environment(monkeypatch):
     monkeypatch.setenv("CREATOR_MODEL", "something-else")
     assert config.creator_spec().model == "something-else"
