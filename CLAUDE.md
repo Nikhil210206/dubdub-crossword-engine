@@ -80,7 +80,8 @@ Read these first, in this order:
 - Python 3.11+. Use `pyproject.toml` with a `src/crossword` package. Run with `python -m crossword <command>` (typer CLI).
 - Use pydantic v2 models for Article, Candidate, Word, Puzzle, Attempt and Play. The Puzzle JSON shape must equal the starter format exactly.
 - Dependencies: httpx, pydantic, typer, python-dotenv, wordfreq, numpy, pytest, plus the official LLM SDKs (`openai`, used for Cerebras and Groq). Ask before adding anything else.
-- News: NewsAPI.ai free tier, called with httpx. Not the Guardian: its terms ban AI use and keeping content over 24 hours.
+- News: Common Crawl's news archive (CC-NEWS), read with httpx. No key or account. Not NewsAPI.ai (needs a college or work email), not the Guardian (its terms ban AI use and keeping content over 24 hours), not World News API (its terms ban storing articles).
+- The outlet list, topic rules and page filters in `src/crossword/news/` are tuned on the dev days only (a few generic junk filters came from an earlier feasibility sample that included 22, 24, 27 Dec and 1 Jan). Never print or read headlines from the final days while building.
 - LLM access goes through one small client (`src/crossword/llm/client.py`) with JSON output, retries and the disk cache. Models are set in `config.py` and can be swapped via `.env`.
 - Use a different model provider for the player than for the creator: `gpt-oss-120b` on Cerebras creates, `qwen3:8b` plays locally in Ollama. Only send article text to providers that don't train on it.
 - Use type hints and small functions. Write comments only where the logic is not obvious.

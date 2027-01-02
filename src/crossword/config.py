@@ -16,6 +16,7 @@ load_dotenv(ROOT / ".env")
 STARTER_DIR = ROOT / "starter"
 NEWS_DIR = ROOT / "data" / "news"
 LLM_CACHE_DIR = ROOT / ".cache" / "llm"
+NEWS_CACHE_DIR = ROOT / ".cache" / "news"
 STATE_DIR = ROOT / "state"
 RUNS_DIR = ROOT / "runs"
 OUTPUT_DIR = ROOT / "outputs"

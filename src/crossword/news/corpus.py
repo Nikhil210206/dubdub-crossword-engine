@@ -9,6 +9,7 @@ from pydantic import model_validator
 
 from crossword.config import NEWS_DIR
 from crossword.models import Article, StrictModel
+from crossword.news.commoncrawl import write_atomically
 
 
 class DayNews(StrictModel):
@@ -29,3 +30,9 @@ def day_path(day: date | str) -> Path:
 
 def load_day(path: Path) -> DayNews:
     return DayNews.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def save_day(news: DayNews) -> Path:
+    path = day_path(news.news_date)
+    write_atomically(path, news.model_dump_json(indent=1).encode("utf-8"))
+    return path

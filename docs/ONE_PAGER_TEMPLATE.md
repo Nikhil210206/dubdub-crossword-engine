@@ -6,7 +6,7 @@
 A creator agent that turns a day's news into a 9×9, 8-word crossword and learns a model of how each persona plays. A frozen 3-persona player agent (different model provider) plays every puzzle.
 
 ## Key choices
-- **News:** NewsAPI.ai free (evaluation) tier. It has full article text for the last 30 days, mostly from Indian outlets, and its terms allow AI processing. Everything is cached for reproducibility.
+- **News:** Common Crawl's public news archive. It needs no key and has full text from outlets like The Times of India and Hindustan Times, so anyone can rebuild the same articles while the files stay online. A story's topic is the section its outlet filed it under. Cleaning rules were tuned on separate development days. The exception: an early feasibility sample that included 22, 24 and 27 Dec and 1 Jan prompted a few generic junk filters (puzzle hints, ticket guides, recipes).
 - **Player:**
   - `qwen3:8b` running locally, frozen by weights digest and prompt hash, temperature 0
   - full text in-domain, headlines elsewhere
@@ -21,6 +21,7 @@ A creator agent that turns a day's news into a 9×9, 8-word crossword and learns
 - Testing candidate puzzles on the real player before publishing: it leaks the grader, so the "learning" would be trial and error.
 - Fine-tuning a model: too little data in 5 rounds.
 - The Guardian API: its terms ban using content with AI and keeping it over 24 hours.
+- NewsAPI.ai: good data, but sign-up needs a work or college email. World News API: its terms ban storing articles.
 - NewsAPI.org and scraping: truncated or fragile text.
 - Separate solve-rates for every persona and bucket: too sparse with 120 results in total.
 - A pure "LLM, make it easier" loop with no model: you can't check whether it learned anything.

@@ -21,8 +21,8 @@ The goal is a puzzle that is neither too easy nor too hard: **every reader solve
 | Grid builder and numbering | Built |
 | Frozen player and `play` command | Built |
 | Player model, exact simulator, puzzle optimiser | Built, tested on made-up players only |
-| News fetching (`fetch`) | Next |
-| Finding answers and writing clues | Not built yet |
+| News fetching (`fetch`) | Built |
+| Finding answers and writing clues | Next |
 | `train`, `baseline`, `evaluate`, `final`, `report` | Not built yet |
 
 There are no real training results yet.
@@ -42,6 +42,12 @@ Watch the player solve the official sample puzzle. This needs Ollama running, bu
 uv run python -m crossword play --puzzle starter/sample_puzzle.json --news tests/fixtures/sample_news.json --verbose
 ```
 
+Download a day of real news. This needs no key and no account, only internet:
+
+```bash
+uv run python -m crossword fetch --dates 2026-12-18
+```
+
 Run the tests. These need no keys, no Ollama and no internet.
 
 ```bash
@@ -50,7 +56,7 @@ uv run pytest -q
 
 ### Keys
 
-News and puzzle writing need two keys. Copy the example file, fill it in, then check everything:
+Only puzzle writing needs a key. Copy the example file, fill it in, then check everything:
 
 ```bash
 cp .env.example .env
@@ -59,7 +65,6 @@ uv run python -m crossword doctor
 
 | Variable | For |
 |---|---|
-| `NEWSAPI_AI_KEY` | News articles from [NewsAPI.ai](https://newsapi.ai) |
 | `CEREBRAS_API_KEY` | The creator's model |
 | `GROQ_API_KEY` | Optional fallback for the creator. Set `CREATOR_PROVIDER=groq` to use it |
 
@@ -69,8 +74,11 @@ uv run python -m crossword doctor
 
 | Command | What it does |
 |---|---|
-| `doctor` | Checks the keys, the models and the starter files |
+| `doctor` | Checks the key, the models, the news archive and the starter files |
+| `fetch --dates DAYS` | Downloads and cleans the news. Takes `2026-12-18..2026-12-21` or days separated by commas |
 | `play --puzzle FILE` | Plays a puzzle and runs the official checker on the result |
+
+`fetch` shows counts only, never headlines, so nobody can tune anything on the final days. It downloads roughly 0.4 to 1.2 GB for each day, keeps only the articles, and carries on where it stopped if interrupted.
 
 Useful `play` options:
 
@@ -87,6 +95,8 @@ uv run python starter/check_puzzle.py path/to/puzzle.json
 
 ## How it works
 
+**News.** Articles come from [Common Crawl's news archive](https://commoncrawl.org/blog/news-dataset-available), which is free and needs no account. `fetch` reads equal slices of every archive file for the day and keeps pages from a fixed list of recognised outlets, mainly Indian. It then drops paywalled pages, other languages, repeats, adverts and things like horoscopes and ticket guides. Each day ends up with 12 articles for each main topic and 4 others, with at most 5 from one outlet per topic where possible. Published archive files are not edited, so anyone can rebuild the same articles for as long as Common Crawl keeps them online.
+
 **Playing.** The player guesses every open clue and says how sure it is, then plays its surest guess that fits. It is told straight away if it was right. Right answers fill in crossing letters, and it stops at its miss limit.
 
 **Learning.** The creator keeps its own estimate of how likely each reader is to solve a word. The estimate depends on three things: whether the reader saw the full article, whether the clue is easy or hard, and whether the answer was in the headline. After each round it updates these estimates from the plays. Words never reached because a reader gave up are left out.
@@ -99,7 +109,7 @@ uv run python starter/check_puzzle.py path/to/puzzle.json
 - Every puzzle must pass the official checker before it is played or saved.
 - The player's prompts only ever contain clues, lengths and known letters. A clue that contains any answer in the puzzle is refused.
 - A hash covers the player's prompts, settings, model and code. If any of them change, the player refuses to run.
-- Article text and saved model replies stay on your machine and are never committed.
+- Article text and saved model replies are never committed. The creator sends article text to its model provider; the player reads it locally. Copyright stays with the publishers, and puzzles carry only a headline and a link.
 
 ## Project layout
 
@@ -111,7 +121,7 @@ src/crossword/
   checker.py          runs the official checker as a gate
   models.py, text.py  puzzle format and shared text rules
   llm/                model client, saved replies, rate limits
-  news/               one day's articles
+  news/               archive reader, page cleaning, topics, picking a day's articles
   player/             the frozen player and the rules of play
   creator/            grid builder, player model, simulator, optimiser
 tests/
@@ -130,7 +140,9 @@ All days are calendar days in India (IST), and the four groups never overlap.
 
 ## Assumptions
 
-- A story belongs to the IST day it was published.
+- A story belongs to the IST day it was published. A day can be fetched once the archive has caught up, by about 8 am IST the next morning.
+- The cleaning rules were tuned on the development days. An early feasibility sample that also included 22, 24 and 27 Dec and 1 Jan prompted a few generic filters for pages that are not news, such as puzzle hints and ticket guides.
+- A story's topic is the section its outlet filed it under. City news, health, education and lifestyle count as `other`.
 - Each reader gets one attempt per word and never goes back to a miss. The checker would allow more.
 - A guess that cannot fit (wrong length or clashing letters) gets one retry, then counts as an empty guess. Rejected guesses are not part of the puzzle file.
 - `gave_up` is true when the miss limit is reached, even on the last word. The official checker requires this.

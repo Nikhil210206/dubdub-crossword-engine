@@ -27,6 +27,23 @@ def doctor() -> None:
 
 
 @app.command()
+def fetch(
+    dates: Annotated[str, typer.Option(help="2026-12-18..2026-12-21, or days separated by commas")],
+    force: Annotated[bool, typer.Option(help="Build days again even if they are already saved")] = False,
+) -> None:
+    """Download each day's news from Common Crawl. Needs no key. Shows counts, never headlines."""
+    from crossword.news.commoncrawl import NewsError
+    from crossword.news.fetch import fetch_days, parse_dates
+
+    try:
+        days = parse_dates(dates)
+    except NewsError as exc:
+        typer.echo(f"Cannot fetch: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    raise typer.Exit(0 if fetch_days(days, force, typer.echo) else 1)
+
+
+@app.command()
 def play(
     puzzle: Annotated[Path, typer.Option(help="Puzzle JSON file. It is never modified.")],
     persona: Annotated[str, typer.Option(help="sports_fan, entertainment_fan, current_affairs_fan or all")] = "all",

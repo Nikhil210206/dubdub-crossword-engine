@@ -17,24 +17,19 @@ def test_keys_are_never_shown(monkeypatch):
     def leaky() -> str:
         raise RuntimeError(f"bad key {SECRET}")
 
-    monkeypatch.setenv("NEWSAPI_AI_KEY", SECRET)
-    monkeypatch.setattr(doctor, "CHECKS", {"News": leaky})
+    monkeypatch.setenv("CEREBRAS_API_KEY", SECRET)
+    monkeypatch.setattr(doctor, "CHECKS", {"Creator": leaky})
     (result,) = doctor.run_checks()
     assert not result.ok and SECRET not in result.detail
 
 
-def test_news_check_reports_missing_and_rejected_keys(monkeypatch):
-    monkeypatch.delenv("NEWSAPI_AI_KEY", raising=False)
-    with pytest.raises(RuntimeError, match="not set"):
+def test_news_check_needs_no_key_and_shows_how_fresh_the_archive_is(monkeypatch):
+    files = [f"crawl-data/CC-NEWS/2026/12/CC-NEWS-{stamp}-00001.warc.gz" for stamp in ("20261218120000", "20261218060000")]
+    monkeypatch.setattr(doctor, "listing_for", lambda day, http: files)
+    assert doctor._news() == "reachable, newest file 18 Dec 17:30 IST (no key needed)"
+    monkeypatch.setattr(doctor, "listing_for", lambda day, http: [])
+    with pytest.raises(RuntimeError, match="no files"):
         doctor._news()
-    monkeypatch.setenv("NEWSAPI_AI_KEY", SECRET)
-    for reply in ({"error": f"invalid {SECRET}"}, f"not a valid key: {SECRET}"):
-        monkeypatch.setattr(httpx, "post", fake_response(200, reply))
-        with pytest.raises(RuntimeError, match="key rejected") as info:
-            doctor._news()
-        assert SECRET not in str(info.value)
-    monkeypatch.setattr(httpx, "post", fake_response(200, {"availableTokens": 2000}))
-    assert doctor._news() == "key works (availableTokens 2000)"
 
 
 @pytest.mark.parametrize(

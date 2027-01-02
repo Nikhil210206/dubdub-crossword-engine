@@ -6,16 +6,16 @@ import hashlib
 import os
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
 
 import httpx
 from pydantic import BaseModel
 
 from crossword.checker import STARTER_SHA256
-from crossword.config import STARTER_DIR, creator_spec
+from crossword.config import NEWS_TZ, STARTER_DIR, creator_spec
 from crossword.llm.client import LLMClient
+from crossword.news.commoncrawl import file_start, listing_for
 from crossword.player.identity import verify_player_model
-
-NEWS_USAGE_URL = "https://eventregistry.org/api/v1/usage"
 
 
 @dataclass(frozen=True)
@@ -40,17 +40,12 @@ def _starter() -> str:
 
 
 def _news() -> str:
-    key = os.getenv("NEWSAPI_AI_KEY")
-    if not key:
-        raise RuntimeError("NEWSAPI_AI_KEY is not set. Add it to .env")
-    # Sent in the body, so the key never appears in a URL or an error message.
-    response = httpx.post(NEWS_USAGE_URL, json={"apiKey": key}, timeout=20)
-    is_json = response.headers.get("content-type", "").startswith("application/json")
-    data = response.json() if is_json else None
-    if response.status_code != 200 or not isinstance(data, dict) or "error" in data:
-        raise RuntimeError(f"key rejected (HTTP {response.status_code})")
-    counts = ", ".join(f"{k} {v}" for k, v in data.items() if isinstance(v, (int, float)) and not isinstance(v, bool))
-    return f"key works ({counts or 'no usage figures returned'})"
+    today = datetime.now(NEWS_TZ).date()
+    with httpx.Client(timeout=20) as http:
+        files = listing_for(today - timedelta(days=1), http)
+    if not files:
+        raise RuntimeError("the archive lists no files for this month")
+    return f"reachable, newest file {max(map(file_start, files)).astimezone(NEWS_TZ):%d %b %H:%M} IST (no key needed)"
 
 
 def _creator() -> str:
@@ -66,7 +61,7 @@ def _player() -> str:
 
 CHECKS: dict[str, Callable[[], str]] = {
     "Starter files": _starter,
-    "News (NewsAPI.ai)": _news,
+    "News (Common Crawl)": _news,
     "Creator model": _creator,
     "Player model": _player,
 }
