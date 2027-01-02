@@ -1,0 +1,248 @@
+{
+ "puzzle_id": "train-5-2026-12-27",
+ "news_date": "2026-12-27",
+ "grid": [
+  "###F#####",
+  "#AVATAR#T",
+  "#U#R#U##I",
+  "#T#E#D##A",
+  "#I###ISAK",
+  "#S###T##O",
+  "#M#TRIBAL",
+  "#####O##A",
+  "#SHATNER#"
+ ],
+ "words": [
+  {
+   "id": "1D",
+   "direction": "down",
+   "row": 1,
+   "col": 4,
+   "answer": "FARE",
+   "clue": "Maximum price limit for airline tickets, urged by CAIT in Delhi",
+   "topic": "current_affairs",
+   "source": {
+    "title": "CAIT Urges Centre To Implement Maximum Fare Price Framework For Domestic Airlines",
+    "url": "https://www.etvbharat.com/en/bharat/cait-urges-centre-to-implement-maximum-fare-price-framework-for-domestic-airlines-enn26122702682",
+    "published_date": "2026-12-27"
+   }
+  },
+  {
+   "id": "2A",
+   "direction": "across",
+   "row": 2,
+   "col": 2,
+   "answer": "AVATAR",
+   "clue": "Rugged, bearded look of Salman Khan, shown in Monster teaser",
+   "topic": "entertainment",
+   "source": {
+    "title": "Salman Khan's Monster To Clash With Akshay Kumar's Samuk At Box Office In May 2027",
+    "url": "https://www.etvbharat.com/en/entertainment/salman-khans-monster-to-clash-with-akshay-kumars-samuk-at-box-office-in-may-2027-enn26122701897",
+    "published_date": "2026-12-27"
+   }
+  },
+  {
+   "id": "2D",
+   "direction": "down",
+   "row": 2,
+   "col": 2,
+   "answer": "AUTISM",
+   "clue": "Neurodevelopmental condition often mentioned online, cited among top neurodivergent labels",
+   "topic": "entertainment",
+   "source": {
+    "title": "​Are you really neurodivergent? 7 telltale signs and why the term alone is not a medical diagnosis​",
+    "url": "https://timesofindia.indiatimes.com/etimes/wellness/are-you-really-neurodivergent-7-telltale-signs-and-why-the-term-alone-is-not-a-medical-diagnosis/photostory/137073805.cms",
+    "published_date": "2026-12-27"
+   }
+  },
+  {
+   "id": "3D",
+   "direction": "down",
+   "row": 2,
+   "col": 6,
+   "answer": "AUDITION",
+   "clue": "Clip singers send to TV talent shows, Vishal Dadlani asked fans to stop sending",
+   "topic": "entertainment",
+   "source": {
+    "title": "Vishal Dadlani confirms he won't return as Indian Idol 17 judge; asks singers to stop sending audition clips",
+    "url": "https://www.indiatvnews.com/entertainment/tv/vishal-dadlani-confirms-he-won-t-return-as-indian-idol-17-judge-asks-singers-to-stop-sending-audition-clips-2026-12-27-1062967",
+    "published_date": "2026-12-27"
+   }
+  },
+  {
+   "id": "4D",
+   "direction": "down",
+   "row": 2,
+   "col": 9,
+   "answer": "TIAKOLA",
+   "clue": "French rapper on Cameroon tour, concert venue crowd crush killed nine women",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Nine women killed in crowd crush before French rapper's show in Cameroon",
+    "url": "https://www.hindustantimes.com/world-news/us-news/nine-women-killed-in-crowd-crush-before-french-rapper-s-show-in-cameroon-101798344061718-amp.html",
+    "published_date": "2026-12-27"
+   }
+  },
+  {
+   "id": "5A",
+   "direction": "across",
+   "row": 5,
+   "col": 6,
+   "answer": "ISAK",
+   "clue": "Swedish striker for Liverpool, goal drought discussed after Hull draw",
+   "topic": "sports",
+   "source": {
+    "title": "'We are here to help him' - Alisson urges Liverpool to back Alexander Isak through goal drought after Hull City draw",
+    "url": "https://www.goal.com/en-sg/news/alisson-backs-alexander-isak-through-liverpool-goal-drought-/blt3020d6a931bab959",
+    "published_date": "2026-12-27"
+   }
+  },
+  {
+   "id": "6A",
+   "direction": "across",
+   "row": 7,
+   "col": 4,
+   "answer": "TRIBAL",
+   "clue": "Group whose rights were on parliamentary agenda, discussions followed Chhattisgarh issue",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Lok Sabha to take up discussion on tribal rights, development on Monday",
+    "url": "https://www.business-standard.com/politics/lok-sabha-to-take-up-discussion-on-tribal-rights-development-on-monday-126122700372_1.html",
+    "published_date": "2026-12-27"
+   }
+  },
+  {
+   "id": "7A",
+   "direction": "across",
+   "row": 9,
+   "col": 2,
+   "answer": "SHATNER",
+   "clue": "Actor who played Captain Kirk, recalled homelessness after series cancellation",
+   "topic": "entertainment",
+   "source": {
+    "title": "William Shatner recalls having no money and being homeless after ‘Star Trek’ was cancelled: ‘I had a divorce, and I was broke…’",
+    "url": "https://timesofindia.indiatimes.com/entertainment/english/hollywood/news/william-shatner-recalls-having-no-money-and-being-homeless-after-star-trek-was-cancelled-i-had-a-divorce-and-i-was-broke/articleshow/137074572.cms",
+    "published_date": "2026-12-27"
+   }
+  }
+ ],
+ "plays": [
+  {
+   "persona": "sports_fan",
+   "attempts": [
+    {
+     "word": "5A",
+     "guess": "ISAK"
+    },
+    {
+     "word": "3D",
+     "guess": "AUDITION"
+    },
+    {
+     "word": "6A",
+     "guess": "TRIBAL"
+    },
+    {
+     "word": "1D",
+     "guess": ""
+    },
+    {
+     "word": "2A",
+     "guess": ""
+    },
+    {
+     "word": "7A",
+     "guess": "SHATNER"
+    },
+    {
+     "word": "2D",
+     "guess": "AUTISM"
+    },
+    {
+     "word": "4D",
+     "guess": ""
+    }
+   ],
+   "gave_up": false,
+   "words_solved": 5
+  },
+  {
+   "persona": "entertainment_fan",
+   "attempts": [
+    {
+     "word": "7A",
+     "guess": "SHATNER"
+    },
+    {
+     "word": "3D",
+     "guess": "AUDITION"
+    },
+    {
+     "word": "6A",
+     "guess": "TRIBAL"
+    },
+    {
+     "word": "2A",
+     "guess": ""
+    },
+    {
+     "word": "2D",
+     "guess": "AUTISM"
+    },
+    {
+     "word": "1D",
+     "guess": ""
+    },
+    {
+     "word": "4D",
+     "guess": ""
+    },
+    {
+     "word": "5A",
+     "guess": "IREN"
+    }
+   ],
+   "gave_up": false,
+   "words_solved": 4
+  },
+  {
+   "persona": "current_affairs_fan",
+   "attempts": [
+    {
+     "word": "3D",
+     "guess": "AUDITION"
+    },
+    {
+     "word": "4D",
+     "guess": "TIAKOLA"
+    },
+    {
+     "word": "1D",
+     "guess": ""
+    },
+    {
+     "word": "2A",
+     "guess": ""
+    },
+    {
+     "word": "6A",
+     "guess": ""
+    },
+    {
+     "word": "7A",
+     "guess": "SHATNER"
+    },
+    {
+     "word": "5A",
+     "guess": ""
+    },
+    {
+     "word": "2D",
+     "guess": ""
+    }
+   ],
+   "gave_up": false,
+   "words_solved": 3
+  }
+ ]
+}

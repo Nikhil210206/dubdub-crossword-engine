@@ -1,0 +1,113 @@
+{
+ "round": 2,
+ "learned_from": "2026-12-23",
+ "creator": "groq/openai/gpt-oss-120b",
+ "player_fingerprint": "2efe5af7c8519a4516675ade0e8f67062a5fa554a3e418c8da0678c1dabf5727",
+ "prompt_hashes": {
+  "answers": "773114e7b7fbe66e",
+  "clues": "79d20dd848c041dd",
+  "reflection": "4cb8b4e7b9041eff"
+ },
+ "player_model": {
+  "counts": {
+   "sports_fan": {
+    "headline/easy/shown": {
+     "solved": 5,
+     "missed": 1
+    },
+    "headline/hard/hidden": {
+     "solved": 1,
+     "missed": 0
+    },
+    "full/hard": {
+     "solved": 1,
+     "missed": 0
+    },
+    "full/easy": {
+     "solved": 1,
+     "missed": 1
+    },
+    "headline/easy/shown/part": {
+     "solved": 0,
+     "missed": 3
+    },
+    "headline/easy/hidden": {
+     "solved": 1,
+     "missed": 0
+    },
+    "full/easy/part": {
+     "solved": 1,
+     "missed": 1
+    }
+   },
+   "entertainment_fan": {
+    "headline/easy/shown": {
+     "solved": 3,
+     "missed": 2
+    },
+    "full/hard": {
+     "solved": 1,
+     "missed": 0
+    },
+    "headline/easy/shown/part": {
+     "solved": 0,
+     "missed": 3
+    },
+    "headline/hard/hidden": {
+     "solved": 0,
+     "missed": 1
+    },
+    "full/easy": {
+     "solved": 1,
+     "missed": 1
+    },
+    "full/easy/part": {
+     "solved": 0,
+     "missed": 1
+    }
+   },
+   "current_affairs_fan": {
+    "full/easy": {
+     "solved": 5,
+     "missed": 0
+    },
+    "full/easy/part": {
+     "solved": 1,
+     "missed": 0
+    },
+    "headline/hard/hidden": {
+     "solved": 1,
+     "missed": 1
+    },
+    "headline/easy/shown": {
+     "solved": 1,
+     "missed": 2
+    },
+    "headline/easy/hidden": {
+     "solved": 1,
+     "missed": 0
+    },
+    "headline/easy/shown/part": {
+     "solved": 0,
+     "missed": 4
+    }
+   }
+  }
+ },
+ "lessons": [
+  {
+   "id": "R1.1",
+   "applies_to": "easy",
+   "text": "Include a unique identifier (role, profession, title) in the definition so the answer is unmistakable",
+   "evidence": "GHOSHAL, JAVI, KAPOOR",
+   "changed_after_round": 2
+  },
+  {
+   "id": "R1.2",
+   "applies_to": "hard",
+   "text": "Avoid generic facts that let solvers infer the answer from the headline; use story‑specific details that only readers of the article would know",
+   "evidence": "MARVEL",
+   "changed_after_round": 1
+  }
+ ]
+}

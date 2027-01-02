@@ -1,0 +1,15 @@
+{
+ "round": 0,
+ "learned_from": null,
+ "creator": "groq/openai/gpt-oss-120b",
+ "player_fingerprint": "2efe5af7c8519a4516675ade0e8f67062a5fa554a3e418c8da0678c1dabf5727",
+ "prompt_hashes": {
+  "answers": "773114e7b7fbe66e",
+  "clues": "79d20dd848c041dd",
+  "reflection": "4cb8b4e7b9041eff"
+ },
+ "player_model": {
+  "counts": {}
+ },
+ "lessons": []
+}

@@ -1,0 +1,244 @@
+{
+ "puzzle_id": "train-1-2026-12-22",
+ "news_date": "2026-12-22",
+ "grid": [
+  "##FIRE###",
+  "####A#M##",
+  "##S#U#A##",
+  "#CENTURY#",
+  "A#B###V##",
+  "SPICEJET#",
+  "H#####L##",
+  "E########",
+  "SHARJAH##"
+ ],
+ "words": [
+  {
+   "id": "1A",
+   "direction": "across",
+   "row": 1,
+   "col": 3,
+   "answer": "FIRE",
+   "clue": "Destructive blaze, hit Maruti Suzuki supplier, may cut 35,000 cars",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Maruti Suzuki may lose up to 35,000 units in FY27 after supplier fire",
+    "url": "https://economictimes.indiatimes.com/industry/auto/auto-news/maruti-suzuki-may-lose-up-to-35000-units-in-fy27-after-supplier-fire/articleshow/136954328.cms",
+    "published_date": "2026-12-22"
+   }
+  },
+  {
+   "id": "2D",
+   "direction": "down",
+   "row": 1,
+   "col": 5,
+   "answer": "RAUT",
+   "clue": "Shiv Sena MP, slams new immigration rules as political stunt",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Sanjay Raut Criticises New Immigration Rules as Political Propaganda",
+    "url": "https://newsable.asianetnews.com/india/sanjay-raut-criticises-new-immigration-rules-as-political-propaganda-articleshow-w324mt0",
+    "published_date": "2026-12-22"
+   }
+  },
+  {
+   "id": "3D",
+   "direction": "down",
+   "row": 2,
+   "col": 7,
+   "answer": "MARVEL",
+   "clue": "Comic-book film studio, test screenings forced re-edits of Holland’s Spider-Man sequel",
+   "topic": "entertainment",
+   "source": {
+    "title": "Actor Tom Holland says test-screenings led to 'horrendous' edits of 'Spider-Man: Brand New Day'",
+    "url": "https://www.hindustantimes.com/entertainment/hollywood/actor-tom-holland-says-test-screenings-led-to-horrendous-edits-of-spider-man-brand-new-day-101797916526190-amp.html",
+    "published_date": "2026-12-22"
+   }
+  },
+  {
+   "id": "4D",
+   "direction": "down",
+   "row": 3,
+   "col": 3,
+   "answer": "SEBI",
+   "clue": "India’s market regulator, relaxes foreign investor disclosure rules to boost flows",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Sebi eases disclosure rules for foreign investors to attract flows",
+    "url": "https://www.livemint.com/market/sebi-board-fpi-disclosure-mii-governance-sme-ipo-aif-norms-11797856103506.html",
+    "published_date": "2026-12-22"
+   }
+  },
+  {
+   "id": "5A",
+   "direction": "across",
+   "row": 4,
+   "col": 2,
+   "answer": "CENTURY",
+   "clue": "Fastest BBL hundred, Fraser-McGurk scores 32-ball ton, shatters record",
+   "topic": "sports",
+   "source": {
+    "title": "Jake Fraser-McGurk scripts history with fastest BBL century, reveals attempt to chase Vaibhav Sooryavanshi's record",
+    "url": "https://www.hindustantimes.com/cricket/jake-fraser-mcgurk-scripts-history-with-fastest-bbl-century-reveals-attempt-to-chase-vaibhav-sooryavanshis-record-101797941662297-amp.html",
+    "published_date": "2026-12-22"
+   }
+  },
+  {
+   "id": "6D",
+   "direction": "down",
+   "row": 5,
+   "col": 1,
+   "answer": "ASHES",
+   "clue": "Long-standing cricket rivalry, Kiwi mastermind’s career shift fuels England’s hopes",
+   "topic": "sports",
+   "source": {
+    "title": "‘Bar manager to lawyer’: The Kiwi mastermind turning England into a major Ashes threat",
+    "url": "https://www.foxsports.com.au/en-AU/news/cricket/cricket-news-2026-bazball-to-brains-england-new-identity-ashes-warning-australia/s6y5qskppry1fw1dy6cb8p0i",
+    "published_date": "2026-12-22"
+   }
+  },
+  {
+   "id": "7A",
+   "direction": "across",
+   "row": 6,
+   "col": 1,
+   "answer": "SPICEJET",
+   "clue": "Indian low-cost airline, Parliament probes its prolonged financial crisis",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Parliamentary Panel Presses Ministry on SpiceJet Financial Crisis and Industry",
+    "url": "https://newsable.asianetnews.com/india/parliamentary-panel-presses-ministry-on-spicejet-financial-crisis-and-industry-articleshow-vgo84mm",
+    "published_date": "2026-12-22"
+   }
+  },
+  {
+   "id": "8A",
+   "direction": "across",
+   "row": 9,
+   "col": 1,
+   "answer": "SHARJAH",
+   "clue": "UAE venue for Afghan league, all 20 matches shifted there after schedule change",
+   "topic": "sports",
+   "source": {
+    "title": "Why has the Afghanistan Premier League been pushed back by 11 days? New dates explained",
+    "url": "https://www.livemint.com/sports/cricket-news/afghanistan-premier-league-pushed-back-by-11-days-new-dates-explained-11797935850350.html",
+    "published_date": "2026-12-22"
+   }
+  }
+ ],
+ "plays": [
+  {
+   "persona": "sports_fan",
+   "attempts": [
+    {
+     "word": "1A",
+     "guess": "FIRE"
+    },
+    {
+     "word": "3D",
+     "guess": "MARVEL"
+    },
+    {
+     "word": "4D",
+     "guess": "SEBI"
+    },
+    {
+     "word": "8A",
+     "guess": "SHARJAH"
+    },
+    {
+     "word": "6D",
+     "guess": "ASHES"
+    },
+    {
+     "word": "2D",
+     "guess": "RANJ"
+    },
+    {
+     "word": "5A",
+     "guess": ""
+    },
+    {
+     "word": "7A",
+     "guess": ""
+    }
+   ],
+   "gave_up": true,
+   "words_solved": 5
+  },
+  {
+   "persona": "entertainment_fan",
+   "attempts": [
+    {
+     "word": "1A",
+     "guess": "FIRE"
+    },
+    {
+     "word": "4D",
+     "guess": "SEBI"
+    },
+    {
+     "word": "3D",
+     "guess": "MARVEL"
+    },
+    {
+     "word": "2D",
+     "guess": "RAJP"
+    },
+    {
+     "word": "6D",
+     "guess": "INDIA"
+    },
+    {
+     "word": "5A",
+     "guess": ""
+    },
+    {
+     "word": "8A",
+     "guess": ""
+    }
+   ],
+   "gave_up": true,
+   "words_solved": 3
+  },
+  {
+   "persona": "current_affairs_fan",
+   "attempts": [
+    {
+     "word": "1A",
+     "guess": "FIRE"
+    },
+    {
+     "word": "2D",
+     "guess": "RAUT"
+    },
+    {
+     "word": "3D",
+     "guess": "MARVEL"
+    },
+    {
+     "word": "4D",
+     "guess": "SEBI"
+    },
+    {
+     "word": "5A",
+     "guess": ""
+    },
+    {
+     "word": "7A",
+     "guess": "SPICEJET"
+    },
+    {
+     "word": "8A",
+     "guess": ""
+    },
+    {
+     "word": "6D",
+     "guess": ""
+    }
+   ],
+   "gave_up": false,
+   "words_solved": 5
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "puzzle_id": "train-5-2026-12-27",
+ "seed": 0,
+ "words": {
+  "1D": {
+   "answer": "FARE",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "current_affairs-02"
+  },
+  "2A": {
+   "answer": "AVATAR",
+   "level": "easy",
+   "in_headline": false,
+   "part_of_name": false,
+   "article_id": "entertainment-01"
+  },
+  "2D": {
+   "answer": "AUTISM",
+   "level": "easy",
+   "in_headline": false,
+   "part_of_name": false,
+   "article_id": "entertainment-06"
+  },
+  "3D": {
+   "answer": "AUDITION",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "entertainment-03"
+  },
+  "4D": {
+   "answer": "TIAKOLA",
+   "level": "easy",
+   "in_headline": false,
+   "part_of_name": false,
+   "article_id": "current_affairs-03"
+  },
+  "5A": {
+   "answer": "ISAK",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "sports-08"
+  },
+  "6A": {
+   "answer": "TRIBAL",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "current_affairs-01"
+  },
+  "7A": {
+   "answer": "SHATNER",
+   "level": "hard",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "entertainment-12"
+  }
+ },
+ "personas": {
+  "sports_fan": {
+   "word_rates": {
+    "FARE": 0.54,
+    "AVATAR": 0.7647058823529411,
+    "AUTISM": 0.7647058823529411,
+    "AUDITION": 0.54,
+    "TIAKOLA": 0.7647058823529411,
+    "ISAK": 0.7200000000000001,
+    "TRIBAL": 0.54,
+    "SHATNER": 0.5052631578947369
+   },
+   "distribution": [
+    0.013026663952778352,
+    0.019815588031752495,
+    0.044937969133148355,
+    0.08780797394530085,
+    0.16738236205401352,
+    0.2621297914659068,
+    0.25512972298062075,
+    0.12415372870755355,
+    0.025616199728925412
+   ],
+   "expected_solved": 4.958077890347543,
+   "p_in_band": 0.5172595144465275,
+   "p_gave_up": 0.21765637161918427
+  },
+  "entertainment_fan": {
+   "word_rates": {
+    "FARE": 0.5,
+    "AVATAR": 0.8266666666666667,
+    "AUTISM": 0.8266666666666667,
+    "AUDITION": 0.8266666666666667,
+    "TIAKOLA": 0.75,
+    "ISAK": 0.375,
+    "TRIBAL": 0.5,
+    "SHATNER": 0.6947368421052631
+   },
+   "distribution": [
+    0.001301925925925926,
+    0.003503307407407408,
+    0.015524131189083823,
+    0.061087798635477586,
+    0.1720287791423002,
+    0.29657647641325535,
+    0.28251405847953215,
+    0.139867649122807,
+    0.02759587368421052
+   ],
+   "expected_solved": 5.283737348538011,
+   "p_in_band": 0.5790905348927875,
+   "p_gave_up": 0.06020991988304095
+  },
+  "current_affairs_fan": {
+   "word_rates": {
+    "FARE": 0.8514285714285714,
+    "AVATAR": 0.7333333333333333,
+    "AUTISM": 0.7333333333333333,
+    "AUDITION": 0.5,
+    "TIAKOLA": 0.8514285714285714,
+    "ISAK": 0.3333333333333333,
+    "TRIBAL": 0.8514285714285714,
+    "SHATNER": 0.5272727272727272
+   },
+   "distribution": [
+    0.00011024376099184268,
+    0.0009801801057415756,
+    0.009510440604764855,
+    0.05272400499360959,
+    0.16457345142150373,
+    0.29620050948010723,
+    0.29658601557562014,
+    0.15014548046560844,
+    0.029169673592052685
+   ],
+   "expected_solved": 5.381361274832052,
+   "p_in_band": 0.5927865250557274,
+   "p_gave_up": 0.0018435931510243358
+  }
+ },
+ "relaxed": false,
+ "swapped_out": {}
+}

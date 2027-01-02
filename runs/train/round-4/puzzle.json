@@ -1,0 +1,236 @@
+{
+ "puzzle_id": "train-4-2026-12-26",
+ "news_date": "2026-12-26",
+ "grid": [
+  "TRINIDAD#",
+  "R########",
+  "I#I####M#",
+  "POTTER#O#",
+  "U#A####N#",
+  "R#TURKISH",
+  "A####I#T#",
+  "#CYLINDER",
+  "#####G#R#"
+ ],
+ "words": [
+  {
+   "id": "1A",
+   "direction": "across",
+   "row": 1,
+   "col": 1,
+   "answer": "TRINIDAD",
+   "clue": "Island nation in the Caribbean, withdraws diplomats from Havana amid US tension",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Trinidad And Tobago Pulls Diplomats From Cuba As Fears Of A US Military Intervention Heighten",
+    "url": "https://www.etvbharat.com/en/international/trinidad-and-tobago-pulls-diplomats-from-cuba-as-fears-of-a-us-military-intervention-heighten-enn26122600398",
+    "published_date": "2026-12-26"
+   }
+  },
+  {
+   "id": "1D",
+   "direction": "down",
+   "row": 1,
+   "col": 1,
+   "answer": "TRIPURA",
+   "clue": "Northeastern Indian state, concedes 31 runs in over with five sixes",
+   "topic": "sports",
+   "source": {
+    "title": "5 sixes in an over! RCB's Shreyanka Patil scripts women's List A record en route to a stunning century against Tripura",
+    "url": "https://www.livemint.com/sports/cricket-news/5-sixes-in-an-over-rcbs-shreyanka-patil-scripts-womens-list-a-record-en-route-to-a-stunning-century-against-tripura-11798259518039.html",
+    "published_date": "2026-12-26"
+   }
+  },
+  {
+   "id": "2D",
+   "direction": "down",
+   "row": 3,
+   "col": 3,
+   "answer": "ITAT",
+   "clue": "Income-tax appellate tribunal, removed ₹21.08 lakh expense addition after appeal",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Income tax case: ITAT Bangalore deletes ₹21.08 lakh expense addition for Bengaluru petrol pump owner after appeal",
+    "url": "https://www.livemint.com/money/personal-finance/income-tax-case-itat-bangalore-deletes-21-08-lakh-expense-addition-for-bengaluru-petrol-pump-owner-after-appeal-11798268613477.html",
+    "published_date": "2026-12-26"
+   }
+  },
+  {
+   "id": "3D",
+   "direction": "down",
+   "row": 3,
+   "col": 8,
+   "answer": "MONSTER",
+   "clue": "Upcoming Salman Khan action film, set for release on 27 May 2027",
+   "topic": "entertainment",
+   "source": {
+    "title": "SCOOP: Monster locks a May 27, 2027 release; Salman Khan returns to Post IPL slot after Ready",
+    "url": "https://www.bollywoodhungama.com/news/bollywood/scoop-monster-locks-a-may-27-2027-release-salman-khan-returns-to-post-ipl-slot-after-ready/",
+    "published_date": "2026-12-26"
+   }
+  },
+  {
+   "id": "4A",
+   "direction": "across",
+   "row": 4,
+   "col": 1,
+   "answer": "POTTER",
+   "clue": "Film series about a wizarding school, new HBO adaptation cast Dominic McLaughlin",
+   "topic": "entertainment",
+   "source": {
+    "title": "JK Rowling's 'this time, we did it right' remark puts Harry Potter movies in focus as HBO series premieres",
+    "url": "https://www.indiatvnews.com/entertainment/ott/jk-rowling-s-this-time-we-did-it-right-remark-puts-harry-potter-movies-in-focus-as-hbo-series-premieres-2026-12-26-1062912",
+    "published_date": "2026-12-26"
+   }
+  },
+  {
+   "id": "5A",
+   "direction": "across",
+   "row": 6,
+   "col": 3,
+   "answer": "TURKISH",
+   "clue": "Country’s chess federation hiring foreign coach, Ramesh to train team for 2027 European championship",
+   "topic": "sports",
+   "source": {
+    "title": "No Conflict Of Interest: R B Ramesh On Coaching Turkish Chess Team",
+    "url": "https://www.rediff.com/sports/report/no-conflict-of-interest-r-b-ramesh-on-coaching-turkish-chess-team/20261226.htm",
+    "published_date": "2026-12-26"
+   }
+  },
+  {
+   "id": "6D",
+   "direction": "down",
+   "row": 6,
+   "col": 6,
+   "answer": "KING",
+   "clue": "Bollywood action film starring Shah Rukh Khan, removed Durga-pandal sequence after fan backlash",
+   "topic": "entertainment",
+   "source": {
+    "title": "King's 'Durga' scene to be removed, director says don't want to hurt sentiments",
+    "url": "https://www.indiatoday.in/movies/bollywood/story/kings-controversial-durga-scene-to-be-removed-director-says-dont-want-to-hurt-anyones-sentiments-3069054-2026-12-26",
+    "published_date": "2026-12-26"
+   }
+  },
+  {
+   "id": "7A",
+   "direction": "across",
+   "row": 8,
+   "col": 2,
+   "answer": "CYLINDER",
+   "clue": "Container for LPG gas, new 10-kg version costs Rs 1,096.50 in Delhi",
+   "topic": "current_affairs",
+   "source": {
+    "title": "4.2 kg less, Rs 155 more: Congress targets government over new LPG connections",
+    "url": "https://www.indiatoday.in/india/story/new-lpg-connections-cost-65-percent-more-per-kg-than-old-cylinders-congress-targets-modi-government-3069022-2026-12-26",
+    "published_date": "2026-12-26"
+   }
+  }
+ ],
+ "plays": [
+  {
+   "persona": "sports_fan",
+   "attempts": [
+    {
+     "word": "2D",
+     "guess": "ITAT"
+    },
+    {
+     "word": "7A",
+     "guess": "CYLINDER"
+    },
+    {
+     "word": "1A",
+     "guess": ""
+    },
+    {
+     "word": "3D",
+     "guess": ""
+    },
+    {
+     "word": "4A",
+     "guess": ""
+    }
+   ],
+   "gave_up": true,
+   "words_solved": 2
+  },
+  {
+   "persona": "entertainment_fan",
+   "attempts": [
+    {
+     "word": "2D",
+     "guess": "ITAT"
+    },
+    {
+     "word": "3D",
+     "guess": "MONSTER"
+    },
+    {
+     "word": "6D",
+     "guess": "KING"
+    },
+    {
+     "word": "7A",
+     "guess": "CYLINDER"
+    },
+    {
+     "word": "1A",
+     "guess": ""
+    },
+    {
+     "word": "5A",
+     "guess": ""
+    },
+    {
+     "word": "4A",
+     "guess": ""
+    },
+    {
+     "word": "1D",
+     "guess": ""
+    }
+   ],
+   "gave_up": true,
+   "words_solved": 4
+  },
+  {
+   "persona": "current_affairs_fan",
+   "attempts": [
+    {
+     "word": "2D",
+     "guess": "ITAT"
+    },
+    {
+     "word": "6D",
+     "guess": "KING"
+    },
+    {
+     "word": "1A",
+     "guess": "TRINIDAD"
+    },
+    {
+     "word": "7A",
+     "guess": "CYLINDER"
+    },
+    {
+     "word": "3D",
+     "guess": "MONSTER"
+    },
+    {
+     "word": "1D",
+     "guess": ""
+    },
+    {
+     "word": "4A",
+     "guess": ""
+    },
+    {
+     "word": "5A",
+     "guess": ""
+    }
+   ],
+   "gave_up": false,
+   "words_solved": 5
+  }
+ ]
+}

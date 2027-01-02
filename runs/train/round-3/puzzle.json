@@ -1,0 +1,248 @@
+{
+ "puzzle_id": "train-3-2026-12-24",
+ "news_date": "2026-12-24",
+ "grid": [
+  "####KANE#",
+  "#K#B#R##A",
+  "SIPAARA#V",
+  "#N#N#E##E",
+  "#G#KISHAN",
+  "###S#T##G",
+  "########E",
+  "####LIDAR",
+  "########S"
+ ],
+ "words": [
+  {
+   "id": "1A",
+   "direction": "across",
+   "row": 1,
+   "col": 5,
+   "answer": "KANE",
+   "clue": "England striker with 93 international goals, Defoe says his record may never be broken",
+   "topic": "sports",
+   "source": {
+    "title": "‘Who’s going to beat that?’ - Harry Kane record could stand forever as ex-England striker Jermain Defoe explains why Will Lankshear can be heir to No.9 throne",
+    "url": "https://www.goal.com/en-au/news/harry-kane-record-stand-forever-england-striker-jermain-defoe-will-lankshear-heir-no-9/bltb10df01f630e156a",
+    "published_date": "2026-12-24"
+   }
+  },
+  {
+   "id": "2D",
+   "direction": "down",
+   "row": 1,
+   "col": 6,
+   "answer": "ARREST",
+   "clue": "Detention deemed illegal by a Delhi court, ED failed to give grounds to the accused’s family",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Ex-Reliance Anil Ambani Group MD's Arrest In PMLA Case Illegal, Says Delhi Court",
+    "url": "https://www.timesnownews.com/business-economy/companies/ex-reliance-anil-ambani-group-mds-arrest-in-pmla-case-illegal-says-delhi-court-article-156719860",
+    "published_date": "2026-12-24"
+   }
+  },
+  {
+   "id": "3D",
+   "direction": "down",
+   "row": 2,
+   "col": 2,
+   "answer": "KING",
+   "clue": "Bollywood movie directed by Siddharth Anand, potential sequel may feature Aryan Khan",
+   "topic": "entertainment",
+   "source": {
+    "title": "King Box Office Collection on Day 1: How much has Shah Rukh Khan-Suhana Khan's film earned so far? Know here",
+    "url": "https://www.indiatvnews.com/entertainment/news/king-box-office-collection-on-day-1-how-much-has-shah-rukh-khan-suhana-khan-s-film-earned-so-far-know-here-2026-12-24-1062747",
+    "published_date": "2026-12-24"
+   }
+  },
+  {
+   "id": "4D",
+   "direction": "down",
+   "row": 2,
+   "col": 4,
+   "answer": "BANKS",
+   "clue": "Public sector lenders targeted for higher foreign stakes, Government proposes raising FDI cap to 49 percent",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Government proposes raising FDI limit in public sector banks to 49% from 20%",
+    "url": "https://www.indiatoday.in/business/story/psu-bank-fdi-limit-49-percent-banking-corporate-governance-reform-bill-2026-3068102-2026-12-24",
+    "published_date": "2026-12-24"
+   }
+  },
+  {
+   "id": "5D",
+   "direction": "down",
+   "row": 2,
+   "col": 9,
+   "answer": "AVENGERS",
+   "clue": "Film that out-earned Dune Part Three in India, Collected ₹19.25 crore on its seventh day",
+   "topic": "entertainment",
+   "source": {
+    "title": "Avengers Doomsday Races Past ₹400 Crore; Dune 3 Struggles To Keep Up At India Box Office On Day 7",
+    "url": "https://www.thedailyjagran.com/entertainment/news/avengers-doomsday-races-past-400-crore-dune-3-struggles-to-keep-up-at-india-box-office-on-day-7-10341087",
+    "published_date": "2026-12-24"
+   }
+  },
+  {
+   "id": "6A",
+   "direction": "across",
+   "row": 3,
+   "col": 1,
+   "answer": "SIPAARA",
+   "clue": "Arbaaz Khan’s newborn daughter, First public photo shared as ‘forever lil princess’",
+   "topic": "entertainment",
+   "source": {
+    "title": "Arbaaz Khan reveals daughter Sipaara’s face to the world for the first time, calls her ‘Forever Lil Princess’; PICS",
+    "url": "https://www.pinkvilla.com/cinema/arbaaz-khan-reveals-daughter-sipaaras-face-to-the-world-for-the-first-time-calls-her-forever-lil-princess-pics-1407106",
+    "published_date": "2026-12-24"
+   }
+  },
+  {
+   "id": "7A",
+   "direction": "across",
+   "row": 5,
+   "col": 4,
+   "answer": "KISHAN",
+   "clue": "Indian wicket-keeper-batter in the series win, Scored 82 off 54 balls at Barabati Stadium",
+   "topic": "sports",
+   "source": {
+    "title": "Ishan Kishan’s brilliance and resilient bowling helps India clinch T20I series against Sri Lanka",
+    "url": "https://www.indiatvnews.com/sports/cricket/ishan-kishan-s-brilliance-and-resilient-bowling-helps-india-clinch-t20i-series-against-sri-lanka-2026-12-24-1062782",
+    "published_date": "2026-12-24"
+   }
+  },
+  {
+   "id": "8A",
+   "direction": "across",
+   "row": 8,
+   "col": 5,
+   "answer": "LIDAR",
+   "clue": "Remote-sensing technology using laser pulses, India to share expertise with Trinidad and Tobago",
+   "topic": "current_affairs",
+   "source": {
+    "title": "India, Trinidad and Tobago explore geospatial, land cooperation",
+    "url": "https://www.livemint.com/economy/india-trinidad-and-tobago-explore-geospatial-land-cooperation-expertise-uav-based-survey-lidar-global-geospatial-data-11798107918319.html",
+    "published_date": "2026-12-24"
+   }
+  }
+ ],
+ "plays": [
+  {
+   "persona": "sports_fan",
+   "attempts": [
+    {
+     "word": "1A",
+     "guess": "KANE"
+    },
+    {
+     "word": "2D",
+     "guess": "ARREST"
+    },
+    {
+     "word": "5D",
+     "guess": "AVENGERS"
+    },
+    {
+     "word": "6A",
+     "guess": "SIPAARA"
+    },
+    {
+     "word": "8A",
+     "guess": "LIDAR"
+    },
+    {
+     "word": "4D",
+     "guess": ""
+    },
+    {
+     "word": "7A",
+     "guess": ""
+    },
+    {
+     "word": "3D",
+     "guess": ""
+    }
+   ],
+   "gave_up": true,
+   "words_solved": 5
+  },
+  {
+   "persona": "entertainment_fan",
+   "attempts": [
+    {
+     "word": "1A",
+     "guess": "KANE"
+    },
+    {
+     "word": "2D",
+     "guess": "ARREST"
+    },
+    {
+     "word": "3D",
+     "guess": "KING"
+    },
+    {
+     "word": "5D",
+     "guess": "AVENGERS"
+    },
+    {
+     "word": "6A",
+     "guess": "SIPAARA"
+    },
+    {
+     "word": "8A",
+     "guess": "LIDAR"
+    },
+    {
+     "word": "4D",
+     "guess": ""
+    },
+    {
+     "word": "7A",
+     "guess": ""
+    }
+   ],
+   "gave_up": false,
+   "words_solved": 6
+  },
+  {
+   "persona": "current_affairs_fan",
+   "attempts": [
+    {
+     "word": "1A",
+     "guess": "KANE"
+    },
+    {
+     "word": "2D",
+     "guess": "ARREST"
+    },
+    {
+     "word": "3D",
+     "guess": "RAAZ"
+    },
+    {
+     "word": "5D",
+     "guess": "AVENGERS"
+    },
+    {
+     "word": "6A",
+     "guess": "SIPAARA"
+    },
+    {
+     "word": "8A",
+     "guess": "LIDAR"
+    },
+    {
+     "word": "4D",
+     "guess": ""
+    },
+    {
+     "word": "7A",
+     "guess": ""
+    }
+   ],
+   "gave_up": false,
+   "words_solved": 5
+  }
+ ]
+}

@@ -1,0 +1,240 @@
+{
+ "puzzle_id": "train-2-2026-12-23",
+ "news_date": "2026-12-23",
+ "grid": [
+  "#########",
+  "###KAPOOR",
+  "#G#O####E",
+  "CHINAKURI",
+  "#O#K####N",
+  "OSCAR###D",
+  "#H#N####E",
+  "JAVIA###E",
+  "#L###DHIR"
+ ],
+ "words": [
+  {
+   "id": "1A",
+   "direction": "across",
+   "row": 2,
+   "col": 4,
+   "answer": "KAPOOR",
+   "clue": "Film star who said he can’t fake English, declined to translate for Rishikanth and Sananth",
+   "topic": "entertainment",
+   "source": {
+    "title": "'Holier than thou attitude': Chinmayi Sripaada slams Anil Kapoor for refusing to switch from Hindi to English for Tamil actors",
+    "url": "https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/holier-than-thou-attitude-chinmayi-sripaada-slams-anil-kapoor-for-refusing-to-switch-from-hindi-to-english-for-tamil-actors/articleshow/136985362.cms",
+    "published_date": "2026-12-23"
+   }
+  },
+  {
+   "id": "1D",
+   "direction": "down",
+   "row": 2,
+   "col": 4,
+   "answer": "KONKANI",
+   "clue": "Language tied to Goa’s identity, activists warn against Marathi as second official language",
+   "topic": "current_affairs",
+   "source": {
+    "title": "How Marathi-Konkani official language battle looms in poll-bound Goa",
+    "url": "https://www.indiatoday.in/india-today-insight/story/how-marathi-konkani-official-language-battle-looms-in-poll-bound-goa-3067597-2026-12-23",
+    "published_date": "2026-12-23"
+   }
+  },
+  {
+   "id": "2D",
+   "direction": "down",
+   "row": 2,
+   "col": 9,
+   "answer": "REINDEER",
+   "clue": "Animals pulling Santa’s sleigh, cleared by USDA for global Christmas Eve journey",
+   "topic": "entertainment",
+   "source": {
+    "title": "USDA Officially Clears Santa Claus for Christmas Eve Journey Globally",
+    "url": "https://newsable.asianetnews.com/entertainment/usda-officially-clears-santa-claus-for-christmas-eve-journey-globally-articleshow-4s5wb26",
+    "published_date": "2026-12-23"
+   }
+  },
+  {
+   "id": "3D",
+   "direction": "down",
+   "row": 3,
+   "col": 2,
+   "answer": "GHOSHAL",
+   "clue": "Bollywood playback singer, to perform Unstoppable Tour in Kolkata on Dec 26",
+   "topic": "entertainment",
+   "source": {
+    "title": "Shreya Ghoshal to Bring The Unstoppable Tour to Kolkata on Dec 26",
+    "url": "https://newsable.asianetnews.com/entertainment/shreya-ghoshal-to-bring-the-unstoppable-tour-to-kolkata-on-dec-26-articleshow-auueeqx",
+    "published_date": "2026-12-23"
+   }
+  },
+  {
+   "id": "4A",
+   "direction": "across",
+   "row": 4,
+   "col": 1,
+   "answer": "CHINAKURI",
+   "clue": "West Bengal coal-mine site of a deadly blast, government announced ₹99 lakh compensation per family",
+   "topic": "current_affairs",
+   "source": {
+    "title": "Coal minister hits back at Rahul Gandhi over Chinakuri compensation claims; assures ₹99 lakh for each affected family",
+    "url": "https://www.onmanorama.com/news/india/2026/12/23/reddy-criticises-gandhi-mine-compensation.html",
+    "published_date": "2026-12-23"
+   }
+  },
+  {
+   "id": "5A",
+   "direction": "across",
+   "row": 6,
+   "col": 1,
+   "answer": "OSCAR",
+   "clue": "Prestigious accolade highlighted in Eastwood’s death notice, cited among his Unforgiven and Million Dollar Baby wins",
+   "topic": "entertainment",
+   "source": {
+    "title": "Clint Eastwood, Iconic Movie Star And Oscar-Winning Director, Dies At 96",
+    "url": "https://www.etvbharat.com/en/entertainment/clint-eastwood-iconic-movie-star-and-oscar-winning-director-dies-at-96-enn26122300687",
+    "published_date": "2026-12-23"
+   }
+  },
+  {
+   "id": "6A",
+   "direction": "across",
+   "row": 8,
+   "col": 1,
+   "answer": "JAVIA",
+   "clue": "Indian tennis player receiving a wildcard, secured final spot for Bengaluru Open 2027",
+   "topic": "sports",
+   "source": {
+    "title": "Rising Star Dev Javia Secures Wildcard For Bengaluru Open 2027",
+    "url": "https://www.rediff.com/sports/report/dev-javia-awarded-wildcard-for-bengaluru-open-2027/20261223.htm",
+    "published_date": "2026-12-23"
+   }
+  },
+  {
+   "id": "7A",
+   "direction": "across",
+   "row": 9,
+   "col": 6,
+   "answer": "DHIR",
+   "clue": "India all-rounder fined for on-field conduct, sent aggressive send-off to Kamindu Mendis in Rajkot",
+   "topic": "sports",
+   "source": {
+    "title": "Naman Dhir penalised for aggressive send-off to Kamindu Mendis in Rajkot T20I",
+    "url": "https://www.indiatoday.in/sports/cricket/story/ind-vs-sl-naman-dhir-fined-aggressive-send-off-kamindu-mendis-rajkot-t20i-3067626-2026-12-23",
+    "published_date": "2026-12-23"
+   }
+  }
+ ],
+ "plays": [
+  {
+   "persona": "sports_fan",
+   "attempts": [
+    {
+     "word": "2D",
+     "guess": "REINDEER"
+    },
+    {
+     "word": "4A",
+     "guess": "CHINAKURI"
+    },
+    {
+     "word": "3D",
+     "guess": "SHREYAG"
+    },
+    {
+     "word": "1D",
+     "guess": "KONKANI"
+    },
+    {
+     "word": "5A",
+     "guess": "OSCAR"
+    },
+    {
+     "word": "1A",
+     "guess": "KARANR"
+    },
+    {
+     "word": "7A",
+     "guess": "DHIR"
+    },
+    {
+     "word": "6A",
+     "guess": ""
+    }
+   ],
+   "gave_up": false,
+   "words_solved": 5
+  },
+  {
+   "persona": "entertainment_fan",
+   "attempts": [
+    {
+     "word": "2D",
+     "guess": "REINDEER"
+    },
+    {
+     "word": "1D",
+     "guess": "KONKANI"
+    },
+    {
+     "word": "3D",
+     "guess": "SHREYAG"
+    },
+    {
+     "word": "5A",
+     "guess": ""
+    },
+    {
+     "word": "6A",
+     "guess": ""
+    },
+    {
+     "word": "7A",
+     "guess": ""
+    }
+   ],
+   "gave_up": true,
+   "words_solved": 2
+  },
+  {
+   "persona": "current_affairs_fan",
+   "attempts": [
+    {
+     "word": "1D",
+     "guess": "KONKANI"
+    },
+    {
+     "word": "2D",
+     "guess": "REINDEER"
+    },
+    {
+     "word": "4A",
+     "guess": "CHINAKURI"
+    },
+    {
+     "word": "5A",
+     "guess": "OSCAR"
+    },
+    {
+     "word": "1A",
+     "guess": "KARANR"
+    },
+    {
+     "word": "3D",
+     "guess": ""
+    },
+    {
+     "word": "7A",
+     "guess": ""
+    },
+    {
+     "word": "6A",
+     "guess": ""
+    }
+   ],
+   "gave_up": false,
+   "words_solved": 4
+  }
+ ]
+}

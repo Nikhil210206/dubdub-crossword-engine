@@ -1,0 +1,144 @@
+{
+ "puzzle_id": "train-1-2026-12-22",
+ "seed": 0,
+ "words": {
+  "1A": {
+   "answer": "FIRE",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "current_affairs-07"
+  },
+  "2D": {
+   "answer": "RAUT",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "current_affairs-10"
+  },
+  "3D": {
+   "answer": "MARVEL",
+   "level": "hard",
+   "in_headline": false,
+   "part_of_name": false,
+   "article_id": "entertainment-08"
+  },
+  "4D": {
+   "answer": "SEBI",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "current_affairs-05"
+  },
+  "5A": {
+   "answer": "CENTURY",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "sports-04"
+  },
+  "6D": {
+   "answer": "ASHES",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "sports-02"
+  },
+  "7A": {
+   "answer": "SPICEJET",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "current_affairs-01"
+  },
+  "8A": {
+   "answer": "SHARJAH",
+   "level": "hard",
+   "in_headline": false,
+   "part_of_name": false,
+   "article_id": "sports-05"
+  }
+ },
+ "personas": {
+  "sports_fan": {
+   "word_rates": {
+    "FIRE": 0.75,
+    "RAUT": 0.75,
+    "MARVEL": 0.15,
+    "SEBI": 0.75,
+    "CENTURY": 0.85,
+    "ASHES": 0.85,
+    "SPICEJET": 0.75,
+    "SHARJAH": 0.65
+   },
+   "distribution": [
+    0.0056250000000000015,
+    0.010224609374999999,
+    0.016515258789062497,
+    0.03515551757812499,
+    0.12493132324218749,
+    0.2820970458984374,
+    0.3272721679687499,
+    0.17589023437499995,
+    0.022288842773437494
+   ],
+   "expected_solved": 5.432107592773436,
+   "p_in_band": 0.6093692138671873,
+   "p_gave_up": 0.10993068847656248
+  },
+  "entertainment_fan": {
+   "word_rates": {
+    "FIRE": 0.75,
+    "RAUT": 0.75,
+    "MARVEL": 0.65,
+    "SEBI": 0.75,
+    "CENTURY": 0.75,
+    "ASHES": 0.75,
+    "SPICEJET": 0.75,
+    "SHARJAH": 0.15
+   },
+   "distribution": [
+    0.00390625,
+    0.0041363525390625,
+    0.011119995117187498,
+    0.0554315185546875,
+    0.170233154296875,
+    0.298212890625,
+    0.29722412109375,
+    0.1423828125,
+    0.0173529052734375
+   ],
+   "expected_solved": 5.283515625,
+   "p_in_band": 0.59543701171875,
+   "p_gave_up": 0.027812499999999997
+  },
+  "current_affairs_fan": {
+   "word_rates": {
+    "FIRE": 0.85,
+    "RAUT": 0.85,
+    "MARVEL": 0.15,
+    "SEBI": 0.85,
+    "CENTURY": 0.75,
+    "ASHES": 0.75,
+    "SPICEJET": 0.85,
+    "SHARJAH": 0.15
+   },
+   "distribution": [
+    0.00003164062500000002,
+    0.0006781904296875003,
+    0.007927611328125002,
+    0.0504738515625,
+    0.18013131835937493,
+    0.3502134140624999,
+    0.3199941210937499,
+    0.08394321093749997,
+    0.006606641601562498
+   ],
+   "expected_solved": 5.199967647460936,
+   "p_in_band": 0.6702075351562498,
+   "p_gave_up": 0.0010476562500000002
+  }
+ },
+ "relaxed": false,
+ "swapped_out": {}
+}

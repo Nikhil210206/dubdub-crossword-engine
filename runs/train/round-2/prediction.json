@@ -1,0 +1,144 @@
+{
+ "puzzle_id": "train-2-2026-12-23",
+ "seed": 0,
+ "words": {
+  "1A": {
+   "answer": "KAPOOR",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "entertainment-05"
+  },
+  "1D": {
+   "answer": "KONKANI",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "current_affairs-05"
+  },
+  "2D": {
+   "answer": "REINDEER",
+   "level": "easy",
+   "in_headline": false,
+   "part_of_name": false,
+   "article_id": "entertainment-09"
+  },
+  "3D": {
+   "answer": "GHOSHAL",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "entertainment-01"
+  },
+  "4A": {
+   "answer": "CHINAKURI",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "current_affairs-07"
+  },
+  "5A": {
+   "answer": "OSCAR",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "entertainment-02"
+  },
+  "6A": {
+   "answer": "JAVIA",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "sports-05"
+  },
+  "7A": {
+   "answer": "DHIR",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "sports-04"
+  }
+ },
+ "personas": {
+  "sports_fan": {
+   "word_rates": {
+    "KAPOOR": 0.5454545454545454,
+    "KONKANI": 0.6,
+    "REINDEER": 0.5,
+    "GHOSHAL": 0.5454545454545454,
+    "CHINAKURI": 0.6,
+    "OSCAR": 0.6,
+    "JAVIA": 0.8666666666666667,
+    "DHIR": 0.8666666666666667
+   },
+   "distribution": [
+    0.007111111111111109,
+    0.026660202020202018,
+    0.06489094582185492,
+    0.0834186225895317,
+    0.15651085399449038,
+    0.2641071074380166,
+    0.2531107438016529,
+    0.12005553719008263,
+    0.024134876033057844
+   ],
+   "expected_solved": 4.90540914600551,
+   "p_in_band": 0.5172178512396695,
+   "p_gave_up": 0.23433388429752075
+  },
+  "entertainment_fan": {
+   "word_rates": {
+    "KAPOOR": 0.8666666666666667,
+    "KONKANI": 0.5714285714285714,
+    "REINDEER": 0.8307692307692308,
+    "GHOSHAL": 0.8666666666666667,
+    "CHINAKURI": 0.5714285714285714,
+    "OSCAR": 0.8307692307692308,
+    "JAVIA": 0.5454545454545454,
+    "DHIR": 0.5454545454545454
+   },
+   "distribution": [
+    0.0005091387245233395,
+    0.002329684967047603,
+    0.009712100486925659,
+    0.03790492522240775,
+    0.12434722458139041,
+    0.2664914077597394,
+    0.3128482690137036,
+    0.19549489471567394,
+    0.050362354528588296
+   ],
+   "expected_solved": 5.613767312053026,
+   "p_in_band": 0.579339676773443,
+   "p_gave_up": 0.04975095092497691
+  },
+  "current_affairs_fan": {
+   "word_rates": {
+    "KAPOOR": 0.6,
+    "KONKANI": 0.8625,
+    "REINDEER": 0.5,
+    "GHOSHAL": 0.6,
+    "CHINAKURI": 0.8625,
+    "OSCAR": 0.5263157894736842,
+    "JAVIA": 0.6,
+    "DHIR": 0.6
+   },
+   "distribution": [
+    0.00048399999999999984,
+    0.002844947368421053,
+    0.018455526315789474,
+    0.08139157894736843,
+    0.19858884868421056,
+    0.2922897434210527,
+    0.25662345394736846,
+    0.12395078289473685,
+    0.025371118421052632
+   ],
+   "expected_solved": 5.150100000000001,
+   "p_in_band": 0.5489131973684211,
+   "p_gave_up": 0.007151578947368423
+  }
+ },
+ "relaxed": false,
+ "swapped_out": {}
+}

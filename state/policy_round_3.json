@@ -1,0 +1,129 @@
+{
+ "round": 3,
+ "learned_from": "2026-12-24",
+ "creator": "groq/openai/gpt-oss-120b",
+ "player_fingerprint": "2efe5af7c8519a4516675ade0e8f67062a5fa554a3e418c8da0678c1dabf5727",
+ "prompt_hashes": {
+  "answers": "773114e7b7fbe66e",
+  "clues": "79d20dd848c041dd",
+  "reflection": "4cb8b4e7b9041eff"
+ },
+ "player_model": {
+  "counts": {
+   "sports_fan": {
+    "headline/easy/shown": {
+     "solved": 7,
+     "missed": 3
+    },
+    "headline/hard/hidden": {
+     "solved": 1,
+     "missed": 0
+    },
+    "full/hard": {
+     "solved": 2,
+     "missed": 1
+    },
+    "full/easy": {
+     "solved": 1,
+     "missed": 1
+    },
+    "headline/easy/shown/part": {
+     "solved": 0,
+     "missed": 3
+    },
+    "headline/easy/hidden": {
+     "solved": 2,
+     "missed": 0
+    },
+    "full/easy/part": {
+     "solved": 1,
+     "missed": 1
+    },
+    "headline/hard/shown": {
+     "solved": 1,
+     "missed": 0
+    }
+   },
+   "entertainment_fan": {
+    "headline/easy/shown": {
+     "solved": 4,
+     "missed": 3
+    },
+    "full/hard": {
+     "solved": 2,
+     "missed": 0
+    },
+    "headline/easy/shown/part": {
+     "solved": 0,
+     "missed": 3
+    },
+    "headline/hard/hidden": {
+     "solved": 0,
+     "missed": 1
+    },
+    "full/easy": {
+     "solved": 3,
+     "missed": 1
+    },
+    "full/easy/part": {
+     "solved": 0,
+     "missed": 1
+    },
+    "headline/hard/shown": {
+     "solved": 1,
+     "missed": 1
+    },
+    "headline/easy/hidden": {
+     "solved": 1,
+     "missed": 0
+    }
+   },
+   "current_affairs_fan": {
+    "full/easy": {
+     "solved": 7,
+     "missed": 1
+    },
+    "full/easy/part": {
+     "solved": 1,
+     "missed": 0
+    },
+    "headline/hard/hidden": {
+     "solved": 1,
+     "missed": 1
+    },
+    "headline/easy/shown": {
+     "solved": 2,
+     "missed": 3
+    },
+    "headline/easy/hidden": {
+     "solved": 1,
+     "missed": 0
+    },
+    "headline/easy/shown/part": {
+     "solved": 0,
+     "missed": 4
+    },
+    "headline/hard/shown": {
+     "solved": 2,
+     "missed": 1
+    }
+   }
+  }
+ },
+ "lessons": [
+  {
+   "id": "R1.1",
+   "applies_to": "easy",
+   "text": "Include a unique identifier (role, profession, title) in the definition so the answer is unmistakable",
+   "evidence": "GHOSHAL, JAVI, KAPOOR",
+   "changed_after_round": 2
+  },
+  {
+   "id": "R1.2",
+   "applies_to": "hard",
+   "text": "Avoid using headline phrasing; add a story‑only detail or unique identifier (e.g., surname) that isn’t in the headline",
+   "evidence": "KANE, KISHAN",
+   "changed_after_round": 3
+  }
+ ]
+}

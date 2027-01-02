@@ -1,0 +1,146 @@
+{
+ "puzzle_id": "train-4-2026-12-26",
+ "seed": 0,
+ "words": {
+  "1A": {
+   "answer": "TRINIDAD",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "current_affairs-12"
+  },
+  "1D": {
+   "answer": "TRIPURA",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "sports-10"
+  },
+  "2D": {
+   "answer": "ITAT",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "current_affairs-08"
+  },
+  "3D": {
+   "answer": "MONSTER",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "entertainment-01"
+  },
+  "4A": {
+   "answer": "POTTER",
+   "level": "hard",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "entertainment-06"
+  },
+  "5A": {
+   "answer": "TURKISH",
+   "level": "easy",
+   "in_headline": true,
+   "part_of_name": false,
+   "article_id": "sports-05"
+  },
+  "6D": {
+   "answer": "KING",
+   "level": "hard",
+   "in_headline": true,
+   "part_of_name": true,
+   "article_id": "entertainment-04"
+  },
+  "7A": {
+   "answer": "CYLINDER",
+   "level": "easy",
+   "in_headline": false,
+   "part_of_name": false,
+   "article_id": "current_affairs-06"
+  }
+ },
+ "personas": {
+  "sports_fan": {
+   "word_rates": {
+    "TRINIDAD": 0.65,
+    "TRIPURA": 0.7833333333333333,
+    "ITAT": 0.2857142857142857,
+    "MONSTER": 0.65,
+    "POTTER": 0.5733333333333334,
+    "TURKISH": 0.7833333333333333,
+    "KING": 0.5733333333333334,
+    "CYLINDER": 0.7142857142857143
+   },
+   "distribution": [
+    0.013412698412698413,
+    0.02466509259259259,
+    0.04269848582010581,
+    0.08404881417233559,
+    0.18450885491559585,
+    0.2853684450541698,
+    0.24323526337616527,
+    0.10467079793650794,
+    0.017391547719828673
+   ],
+   "expected_solved": 4.85832569925422,
+   "p_in_band": 0.5286037084303351,
+   "p_gave_up": 0.21794702548752828
+  },
+  "entertainment_fan": {
+   "word_rates": {
+    "TRINIDAD": 0.6216216216216216,
+    "TRIPURA": 0.6216216216216216,
+    "ITAT": 0.2857142857142857,
+    "MONSTER": 0.8,
+    "POTTER": 0.7466666666666666,
+    "TURKISH": 0.6216216216216216,
+    "KING": 0.7466666666666666,
+    "CYLINDER": 0.6923076923076923
+   },
+   "distribution": [
+    0.003949401709401711,
+    0.008618455997155782,
+    0.02098571978507699,
+    0.07393779691924325,
+    0.19353570667545833,
+    0.29606505163203484,
+    0.26094668518814607,
+    0.12077010834737639,
+    0.02119107374610661
+   ],
+   "expected_solved": 5.1074708307164105,
+   "p_in_band": 0.5570117368201809,
+   "p_gave_up": 0.05749401340881255
+  },
+  "current_affairs_fan": {
+   "word_rates": {
+    "TRINIDAD": 0.8266666666666667,
+    "TRIPURA": 0.6,
+    "ITAT": 0.7538461538461539,
+    "MONSTER": 0.6,
+    "POTTER": 0.5647058823529412,
+    "TURKISH": 0.6,
+    "KING": 0.5647058823529412,
+    "CYLINDER": 0.8266666666666667
+   },
+   "distribution": [
+    0.00047331555555555553,
+    0.00208857417916186,
+    0.013775002897678405,
+    0.06458373560786679,
+    0.1719919789165114,
+    0.2814925802467926,
+    0.277967261088741,
+    0.1521427851481501,
+    0.03548476635954218
+   ],
+   "expected_solved": 5.335501797143961,
+   "p_in_band": 0.5594598413355336,
+   "p_gave_up": 0.003923571882530387
+  }
+ },
+ "relaxed": false,
+ "swapped_out": {
+  "KIDMAN": "Academy, Award is not in the text"
+ }
+}
