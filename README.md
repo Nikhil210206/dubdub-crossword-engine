@@ -20,12 +20,14 @@ The goal is a puzzle that is neither too easy nor too hard: **every reader solve
 | Setup, LLM client, official checker as a hard gate | Built |
 | Grid builder and numbering | Built |
 | Frozen player and `play` command | Built |
-| Player model, exact simulator, puzzle optimiser | Built, tested on made-up players only |
+| Player model, exact simulator, puzzle optimiser | Built |
 | News fetching (`fetch`) | Built |
 | Finding answers and writing clues (`create`) | Built, and tried on development days |
-| `train`, `baseline`, `evaluate`, `final`, `report` | Next |
+| Training loop, lessons and improvement log (`train`) | Built |
+| `baseline`, `evaluate`, `final`, `report` | Built |
+| Official training run and final puzzles | Next |
 
-There are no real training results yet.
+There are no official training results yet.
 
 ## Quick start
 
@@ -77,9 +79,30 @@ uv run python -m crossword doctor
 | `doctor` | Checks the key, the models, the news archive and the starter files |
 | `fetch --dates DAYS` | Downloads and cleans the news. Takes `2026-12-18..2026-12-21` or days separated by commas |
 | `create --date DAY` | Makes one puzzle with the untrained creator. Development days only |
+| `train` | Runs all 5 training rounds in one go and writes `improvement_log.md` |
+| `baseline` | Plays the 5 training days again with a creator that never learns |
+| `evaluate` | Compares the trained and untrained creators on the 3 held-out days |
+| `final` | Makes and plays the 3 puzzles to submit, in `outputs/final/` |
+| `report` | Shows whether learning helped, in `outputs/report.md` |
 | `play --puzzle FILE` | Plays a puzzle and runs the official checker on the result |
 
 `fetch` shows counts only, never headlines, so nobody can tune anything on the final days. It downloads roughly 0.4 to 1.2 GB for each day, keeps only the articles, and carries on where it stopped if interrupted.
+
+To repeat the whole experiment, run these in order. Only `report` works without a key:
+
+```bash
+uv run python -m crossword fetch --dates 2026-12-22..2026-12-24,2026-12-26..2027-01-02
+uv run python -m crossword train
+uv run python -m crossword final
+uv run python -m crossword evaluate
+uv run python -m crossword baseline
+uv run python -m crossword report
+```
+
+- Nobody has to step in between rounds. If a run is stopped, the same command repeats the finished part from saved replies and carries on.
+- `train` will not replace a finished run unless you add `--again`.
+- `train`, `evaluate`, `final` and `baseline` also take `--dates` with development days, for practice. Practice results go to `runs/dev/`, never to the official folders.
+- On Groq's free tier, expect to wait for the daily limit: training uses about 100,000 of its 200,000 tokens.
 
 Useful `play` options:
 
@@ -104,7 +127,11 @@ uv run python starter/check_puzzle.py path/to/puzzle.json
 
 **Playing.** The player guesses every open clue and says how sure it is, then plays its surest guess that fits. It is told straight away if it was right. Right answers fill in crossing letters, and it stops at its miss limit.
 
-**Learning.** The creator keeps its own estimate of how likely each reader is to solve a word. The estimate depends on three things: whether the reader saw the full article, whether the clue is easy or hard, and whether the answer was in the headline. After each round it updates these estimates from the plays. Words never reached because a reader gave up are left out.
+**Learning.** After each round the creator changes itself in three ways, all in code and saved in `state/policy_round_N.json`:
+
+1. **It updates its solve rates.** It keeps its own estimate of how likely each reader is to solve a word. The estimate depends on whether the reader saw the full article, whether the clue is easy or hard, whether the answer was in a headline, and (for easy clues) whether the answer is one part of a longer name, such as KOHLI. Words never reached because a reader gave up are left out.
+2. **It changes the mix.** The next puzzle is chosen with the new rates, so the number of easy and hard clues and the topics shift by themselves.
+3. **It edits its own lessons.** The model sees each clue, what was expected, and every guess the readers made. It can then make up to 2 edits to a list of at most 6 lessons for the clue writer. Code refuses a lesson that names something from the puzzle, gives hints about letters, repeats another, or is about a clue level that round did not have. If lessons ever make a puzzle impossible, they are withdrawn and the log says so.
 
 **Choosing a puzzle.** The creator builds up to 1,000 valid grids and works out the exact chance that each reader lands on 5 or 6. It picks the best one, with two rules: every reader gets at least one word from their own topic, and every word must be one that somebody is likely to solve. It never tests a puzzle on the real player first.
 
@@ -128,8 +155,15 @@ src/crossword/
   llm/                model client, saved replies, rate limits
   news/               archive reader, page cleaning, topics, picking a day's articles
   player/             the frozen player and the rules of play
-  creator/            answers, clues, grid builder, player model, simulator, optimiser
+  creator/            answers, clues, grid builder, player model, simulator, optimiser, lessons
+  loop.py             the training loop
+  improvement_log.py  writes the log
+  evaluate.py         trained against untrained, and the final puzzles
+  report.py           the results tables
 tests/
+state/                what the creator knew after each round
+runs/                 every puzzle, with its predictions and plays
+outputs/              the final puzzles and the report
 ```
 
 ## Dates
@@ -155,6 +189,10 @@ All days are calendar days in India (IST), and the four groups never overlap.
 - An answer that is also the subject of a story in another main topic is dropped, because it would be easier than its topic suggests.
 - The creator reads the first 180 words of each story (fewer on a day with very long ones), while the player reads up to 450. This keeps each call inside Groq's 8,000 tokens a minute.
 - Accents are ignored, so BEYONCE is the answer for "Beyoncé". A clue containing "Beyoncé" counts as giving that answer away, although the official checker would allow it.
+- Predictions are saved before a puzzle is played. The submitted puzzles use seed 0 and are made once, so there is no picking of a better-looking one.
+- Splitting off parts of names was added after practice runs on the development days, before the official training. Those answers start at the same rate as the rest, so the untrained creator treats them alike and any difference is learned from plays.
+- An answer counts as part of a name if its article prints it next to another capitalised word. Headlines In Title Case cause a few false alarms.
+- "Untrained" means the creator exactly as it was before round 1: the starting solve rates and no lessons. Both creators choose from the same answers each day.
 - The creator's odds assume the player tries its likeliest words first and that words are solved independently.
 - Code can check that a clue's names and numbers come from the article, but not that every statement is true. Clues are never edited by hand, so a wrong one is reported instead.
 - "Somebody is likely to solve it" means at least one reader has a predicted chance of 50% or more.

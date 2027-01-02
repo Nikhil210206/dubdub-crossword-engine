@@ -8,7 +8,7 @@ import os
 import sys
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TypeVar
 
 import httpx
@@ -23,7 +23,8 @@ from crossword.llm.ratelimit import RateLimiter
 T = TypeVar("T", bound=BaseModel)
 Message = dict[str, str]
 
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 3  # part of the frozen player's hash
+HOSTED_ATTEMPTS = 6  # one broken reply too many would stop an unattended run
 MAX_LIMIT_WAIT = 3 * 3600.0  # seconds one call may wait for a provider's limit to free up, for overnight runs
 CHARS_PER_TOKEN = 3.5  # deliberately low, so token estimates err on the high side
 _COMPAT_ENDPOINTS = {
@@ -190,8 +191,15 @@ class LLMClient:
         self.cache = cache or DiskCache(LLM_CACHE_DIR)
         self.use_cache = use_cache
         self.limiter = RateLimiter(spec.requests_per_minute, spec.tokens_per_minute)
+        self.attempts = MAX_ATTEMPTS if spec.provider == "ollama" else HOSTED_ATTEMPTS
         self.last_usage: Usage | None = None
         self._preflight = preflight
+
+    def variant(self, **options) -> LLMClient:
+        """The same model with other settings. They share one limiter, because the provider counts them together."""
+        other = LLMClient(replace(self.spec, options=self.spec.options | options), self.cache, self.use_cache)
+        other.limiter = self.limiter
+        return other
 
     def ask(self, messages: list[Message], output: type[T]) -> T:
         self.last_usage = None  # never report an earlier call's cost if this one fails
@@ -232,7 +240,7 @@ class LLMClient:
     def _ask_provider(self, messages: list[Message], output: type[T], schema: dict) -> tuple[T, RawReply]:
         call = _PROVIDERS[self.spec.provider]
         problem: Exception | None = None
-        for attempt in range(MAX_ATTEMPTS):
+        for attempt in range(self.attempts):
             try:
                 self.limiter.acquire(estimate_tokens(messages) + self.spec.max_output_tokens)
             except ValueError as exc:
@@ -249,4 +257,4 @@ class LLMClient:
                 return output.model_validate_json(reply.text), reply
             except (ValidationError, json.JSONDecodeError) as exc:
                 problem = exc
-        raise InvalidOutputError(f"{self.spec.model} gave no usable answer {MAX_ATTEMPTS} times: {problem}")
+        raise InvalidOutputError(f"{self.spec.model} gave no usable answer {self.attempts} times: {problem}")

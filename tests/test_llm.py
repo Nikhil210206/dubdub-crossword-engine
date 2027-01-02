@@ -126,6 +126,20 @@ def test_cut_off_or_badly_formed_answers_get_another_try(tmp_path, monkeypatch):
     assert llm.ask(MESSAGES, Answer).value == 5
 
 
+@pytest.mark.parametrize("broken, works", [(5, True), (6, False)])
+def test_a_hosted_model_gets_six_tries(tmp_path, monkeypatch, broken, works):
+    llm, _ = groq(tmp_path, monkeypatch, *[good('{"value"', "length")] * broken, good())
+    if works:
+        assert llm.ask(MESSAGES, Answer).value == 5
+    else:
+        with pytest.raises(LLMError, match="6 times"):
+            llm.ask(MESSAGES, Answer)
+
+
+def test_the_frozen_player_keeps_its_three_tries(tmp_path):
+    assert LLMClient(SPEC, DiskCache(tmp_path)).attempts == client_module.MAX_ATTEMPTS == 3
+
+
 def test_the_minute_limit_counts_what_a_call_really_used(tmp_path, monkeypatch):
     llm, _ = groq(tmp_path, monkeypatch, good(), tokens_per_minute=100)
     llm.ask(MESSAGES, Answer)
@@ -140,6 +154,14 @@ def test_usage_is_counted_but_not_for_saved_replies(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger.time, "time", lambda: real + ledger.DAY_SECONDS + 1)
     assert ledger.used_in_last_day(tmp_path, llm.spec) == (0, 0)
     assert "SECRET" not in (tmp_path / "usage.jsonl").read_text()
+
+
+def test_a_variant_shares_the_limits_and_keeps_the_original_settings(tmp_path, monkeypatch):
+    client, _ = groq(tmp_path, monkeypatch, good())
+    before = dict(client.spec.options)
+    harder = client.variant(reasoning_effort="medium")
+    assert harder.spec.options["reasoning_effort"] == "medium" and client.spec.options == before
+    assert harder.limiter is client.limiter and harder.cache is client.cache
 
 
 @pytest.mark.parametrize("status, kind", [(401, "AuthenticationError"), (404, "NotFoundError")])

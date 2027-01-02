@@ -80,8 +80,13 @@ def save_moves(out: Path, moves: dict[str, list[Move]]) -> None:
     """Keeps what the official format has no room for: confidence, and guesses that did not fit.
 
     Not named .json, so that running the checker on a folder's *.json files sees puzzles only.
+    Times are left out: a replay from saved replies takes none, and its file should be identical.
     """
-    lines = [json.dumps({"persona": name} | m.model_dump(mode="json"), ensure_ascii=False) for name, made in moves.items() for m in made]
+    lines = [
+        json.dumps({"persona": name} | m.model_dump(mode="json", exclude={"seconds"}), ensure_ascii=False)
+        for name, made in moves.items()
+        for m in made
+    ]
     out.with_suffix(".moves.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

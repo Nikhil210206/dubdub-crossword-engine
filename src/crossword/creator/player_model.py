@@ -17,9 +17,12 @@ from crossword.models import Level, PersonaName, Play, StrictModel, Topic
 
 Bucket = Literal[
     "full/easy",
+    "full/easy/part",
     "full/hard",
     "headline/easy/shown",
+    "headline/easy/shown/part",
     "headline/easy/hidden",
+    "headline/easy/hidden/part",
     "headline/hard/shown",
     "headline/hard/hidden",
 ]
@@ -30,11 +33,16 @@ def _name(reads_full: bool, level: str, in_headline: bool | None) -> str:
     return f"full/{level}" if reads_full else f"headline/{level}/{'shown' if in_headline else 'hidden'}"
 
 
-START_RATE: dict[str, float] = {_name(*key): rate for key, rate in PRIOR_SOLVE_RATE.items()}
+# Answers that are part of a name start with the same rate as the rest, so an untrained creator
+# treats them alike. Only plays can teach it that one is harder than the other.
+START_RATE: dict[str, float] = {
+    bucket: next(rate for key, rate in PRIOR_SOLVE_RATE.items() if _name(*key) == bucket.removesuffix("/part")) for bucket in BUCKETS
+}
 
 
-def bucket_for(persona: Persona, topic: Topic, level: Level, in_headline: bool) -> Bucket:
-    return _name(topic == persona.topic, level, in_headline)
+def bucket_for(persona: Persona, topic: Topic, level: Level, in_headline: bool, part_of_name: bool) -> Bucket:
+    """Hard clues are not split by name: a puzzle has too few of them to learn from."""
+    return _name(topic == persona.topic, level, in_headline) + ("/part" if part_of_name and level == "easy" else "")
 
 
 class Observation(BaseModel):
@@ -84,9 +92,9 @@ class PlayerModel(StrictModel):
 
 
 def observations_from(
-    play: Play, words: Mapping[str, tuple[Topic, Level, bool]], answers: Mapping[str, str]
+    play: Play, words: Mapping[str, tuple[Topic, Level, bool, bool]], answers: Mapping[str, str]
 ) -> list[Observation]:
-    """Turns one play into results. `words` maps word id to (topic, clue level, answer in headline).
+    """Turns one play into results. `words` maps word id to (topic, clue level, answer in headline, part of a name).
 
     Words never reached because the persona gave up are left out: we don't know what would
     have happened, and counting them as misses would make the creator too pessimistic.

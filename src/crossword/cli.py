@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
+from datetime import date
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
-from crossword.config import PERSONAS
+from crossword.config import FINAL_DATES, HELDOUT_DATES, OUTPUT_DIR, PERSONAS, ROOT, RUNS_DIR, STATE_DIR, TRAIN_DATES
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -58,6 +60,70 @@ def create(
     except (CreateError, NoPuzzleError, LLMError) as exc:
         typer.echo(f"Cannot create: {exc}", err=True)
         raise typer.Exit(1) from exc
+
+
+def _run_days(verb: str, dates: str, default: Sequence[date], command: Callable[[Sequence[date]], None]) -> None:
+    """Runs a command over some days, and turns every expected failure into one clear line."""
+    from crossword.checker import PuzzleRejected
+    from crossword.creator.optimise import NoPuzzleError
+    from crossword.evaluate import EvaluateError
+    from crossword.llm.client import LLMError
+    from crossword.loop import TrainError
+    from crossword.news.commoncrawl import NewsError
+    from crossword.news.fetch import parse_dates
+
+    try:
+        command(parse_dates(dates) if dates else default)
+    except (TrainError, EvaluateError, NewsError, NoPuzzleError, PuzzleRejected, LLMError, RuntimeError) as exc:
+        typer.echo(f"Cannot {verb}: {exc}", err=True)
+        raise typer.Exit(1) from exc
+
+
+@app.command()
+def train(
+    dates: Annotated[str, typer.Option(help="The 5 training days (the default), or development days for practice")] = "",
+    again: Annotated[bool, typer.Option("--again", help="Replace a run that is already finished")] = False,
+) -> None:
+    """Run every training round in one go: make a puzzle, have it played, learn, repeat."""
+    from crossword.loop import train_command
+
+    _run_days("train", dates, TRAIN_DATES, lambda days: train_command(days, again, typer.echo))
+
+
+@app.command()
+def baseline(dates: Annotated[str, typer.Option(help="Training days. Default: all 5")] = "") -> None:
+    """Play the training days again with a creator that never learns, for comparison."""
+    from crossword.evaluate import baseline_command
+
+    _run_days("run the baseline", dates, TRAIN_DATES, lambda days: baseline_command(days, typer.echo))
+
+
+@app.command()
+def evaluate(dates: Annotated[str, typer.Option(help="Held-out days (the default), or final days once `final` has run")] = "") -> None:
+    """Compare the trained creator with the untrained one on days that were not used for training."""
+    from crossword.evaluate import evaluate_command
+
+    _run_days("evaluate", dates, HELDOUT_DATES, lambda days: evaluate_command(days, typer.echo))
+
+
+@app.command()
+def final(dates: Annotated[str, typer.Option(help="Final days. Default: all 3")] = "") -> None:
+    """Make the puzzles to submit, with the trained creator, and have them played."""
+    from crossword.evaluate import final_command
+
+    _run_days("make the final puzzles", dates, FINAL_DATES, lambda days: final_command(days, typer.echo))
+
+
+@app.command()
+def report(practice: Annotated[bool, typer.Option("--practice", help="Use the practice runs on development days")] = False) -> None:
+    """Show whether learning helped. Reads saved results only, so it needs no key and no news."""
+    from crossword.report import report_command
+
+    if practice:
+        dev = RUNS_DIR / "dev"
+        report_command(dev / "train", dev, dev / "train" / "state", dev / "report.md", typer.echo)
+    else:
+        report_command(ROOT, RUNS_DIR, STATE_DIR, OUTPUT_DIR / "report.md", typer.echo)
 
 
 @app.command()

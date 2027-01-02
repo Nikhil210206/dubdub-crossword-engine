@@ -107,7 +107,7 @@ def choose_puzzle(layouts: Sequence[Layout], candidates: Sequence[Candidate], mo
     if missing := [p.topic for p in PERSONAS if p.topic not in {c.topic for c in candidates}]:
         raise NoPuzzleError(f"no candidate answers for: {', '.join(missing)}")
     rates = {
-        (c.answer, level): tuple(model.rate(p.name, bucket_for(p, c.topic, level, c.in_headline)) for p in PERSONAS)
+        (c.answer, level): tuple(model.rate(p.name, bucket_for(p, c.topic, level, c.in_headline, c.part_of_name)) for p in PERSONAS)
         for c in candidates
         for level in c.clues or LEVELS
     }

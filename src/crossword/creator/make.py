@@ -18,6 +18,7 @@ class WordNote(StrictModel):
     answer: str
     level: Level
     in_headline: bool
+    part_of_name: bool = False
     article_id: str
 
 
@@ -88,7 +89,11 @@ def _assemble(
 def _predict(plan: PuzzlePlan, pool: dict[str, Candidate], puzzle: Puzzle, seed: int, swapped: dict[str, str]) -> Prediction:
     notes = {
         w.id: WordNote(
-            answer=w.answer, level=plan.levels[w.answer], in_headline=pool[w.answer].in_headline, article_id=pool[w.answer].article_id
+            answer=w.answer,
+            level=plan.levels[w.answer],
+            in_headline=pool[w.answer].in_headline,
+            part_of_name=pool[w.answer].part_of_name,
+            article_id=pool[w.answer].article_id,
         )
         for w in puzzle.words
     }

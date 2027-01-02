@@ -12,25 +12,34 @@ from crossword.creator.optimise import choose_puzzle
 from crossword.creator.player_model import BUCKETS, Observation, PlayerModel, brier_score, bucket_for
 from crossword.creator.simulate import simulate
 
-STRONGER = dict(zip(BUCKETS, (0.97, 0.90, 0.95, 0.80, 0.75, 0.50)))
-WEAKER = dict(zip(BUCKETS, (0.70, 0.45, 0.55, 0.30, 0.25, 0.05)))
+STRONGER = dict(zip(BUCKETS, (0.97, 0.95, 0.90, 0.95, 0.90, 0.80, 0.75, 0.75, 0.50), strict=True))
+WEAKER = dict(zip(BUCKETS, (0.70, 0.60, 0.45, 0.55, 0.45, 0.30, 0.25, 0.25, 0.05), strict=True))
 
 
-@pytest.mark.parametrize("truth", [STRONGER, WEAKER], ids=["stronger than believed", "weaker than believed"])
+# Roughly what practice plays on development days looked like: part of a name is much harder from a headline.
+NAME_GAP = dict(zip(BUCKETS, (0.85, 0.71, 0.65, 0.76, 0.38, 0.60, 0.30, 0.30, 0.10), strict=True))
+TRIALS = 5  # one trial is mostly luck, so each claim is checked on the average of several
+
+
+@pytest.mark.parametrize("truth", [STRONGER, WEAKER, NAME_GAP], ids=["stronger than believed", "weaker than believed", "name gap"])
 def test_five_rounds_of_plays_beat_the_frozen_creator(truth):
-    rng = random.Random("synthetic players")
-    days = [(c, layouts_for(c, 40)) for c in (make_candidates(100 + n) for n in range(9))]
+    trials = [one_trial(truth, n) for n in range(TRIALS)]
+    for score in ("in_target", "error"):
+        learned, frozen = (sum(t[arm][score] for t in trials) / TRIALS for arm in ("learned", "frozen"))
+        assert learned > frozen if score == "in_target" else learned < frozen, score
 
-    def words_and_buckets(plan, candidates, persona):
-        by_answer = {c.answer: c for c in candidates}
-        for answer, level in plan.levels.items():
-            c = by_answer[answer]
-            yield bucket_for(persona, c.topic, level, c.in_headline)
+
+def one_trial(truth, number: int) -> dict[str, dict[str, float]]:
+    """Learns from 5 days, then compares both creators on 4 new days."""
+    rng = random.Random(f"synthetic players {number}")
+    days = [(c, layouts_for(c, 25)) for c in (make_candidates(1000 * number + n) for n in range(9))]
 
     def play(plan, candidates):
-        results, in_band = [], 0.0
+        by_answer, results, in_band = {c.answer: c for c in candidates}, [], 0.0
         for persona in PERSONAS:
-            buckets = sorted(words_and_buckets(plan, candidates, persona), key=truth.get, reverse=True)
+            words = [(by_answer[a], level) for a, level in plan.levels.items()]
+            buckets = [bucket_for(persona, c.topic, level, c.in_headline, c.part_of_name) for c, level in words]
+            buckets.sort(key=truth.get, reverse=True)
             in_band += simulate([truth[b] for b in buckets], persona.miss_limit).p_in_band
             streak = 0
             for bucket in buckets:
@@ -51,5 +60,6 @@ def test_five_rounds_of_plays_beat_the_frozen_creator(truth):
             played, in_band = play(choose_puzzle(layouts, candidates, model), candidates)
             scores[name] += in_band
             results += played
-    assert scores["learned"] > scores["frozen"]
-    assert brier_score(learned, results) < brier_score(frozen, results)
+    return {
+        name: {"in_target": scores[name], "error": brier_score(model, results)} for name, model in (("learned", learned), ("frozen", frozen))
+    }

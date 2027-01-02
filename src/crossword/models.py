@@ -36,6 +36,7 @@ class Candidate(StrictModel):
     article_id: str
     evidence: str
     in_headline: bool
+    part_of_name: bool = False  # printed beside another name, as KOHLI is in "Virat Kohli"
     clues: dict[Level, str] = {}  # normally empty: clues are written after the grid is chosen
 
 

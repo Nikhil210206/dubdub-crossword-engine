@@ -92,6 +92,12 @@ LAYOUTS_PER_PUZZLE = 1_000
 MIN_BEST_RATE = 0.5  # at least one persona must be this likely to solve every word
 MAX_WORDS_PER_ARTICLE = 2
 
+# --- Learning from plays ---
+MAX_LESSONS = 6
+MAX_LESSON_WORDS = 25
+MAX_EDITS_PER_ROUND = 2  # so each change can be traced to what caused it
+REFLECTION_EFFORT = "medium"  # one small call a round, and low effort drew muddled lessons on dev days
+
 # --- Seeds ---
 SUBMISSION_SEED = 0  # submitted puzzles always use this one
 EVAL_SEEDS = (0, 1, 2)

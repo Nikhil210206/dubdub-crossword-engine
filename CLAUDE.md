@@ -113,7 +113,7 @@ pytest -q
   - Exit check: plays `starter/sample_puzzle.json` and the output passes the checker.
 - **M4** Creator v0: LLM candidates (answer, topic, article, evidence, in_headline, `easy` and `hard` clue variants), grounding check, clue lint, assemble.
   - Exit check: one dev-day round passes end to end, then the player check: guesses are mostly legal, every persona solves most easy clues, and fans beat headline-only readers on hard clues.
-- **M5** Player model (Beta-Binomial over 6 shared buckets with a small per-persona adjustment; give-up-censored words excluded) + exact simulator + optimiser that maximises Σ P(5 ≤ solved ≤ 6), with at least 1 word per persona's domain and no word nobody is expected to solve.
+- **M5** Player model (Beta-Binomial over 9 shared buckets, 6 until 2 Jan, with a small per-persona adjustment; give-up-censored words excluded) + exact simulator + optimiser that maximises Σ P(5 ≤ solved ≤ 6), with at least 1 word per persona's domain and no word nobody is expected to solve.
 - **M6** Reflection (lessons list, max 6, focused on the biggest prediction surprises) + policy versioning + `train` loop + improvement log writer.
 - **M7** `baseline` (frozen round-1 creator, learning off) + `evaluate` (held-out days, fixed seeds) + `report` (band hits, predicted-vs-actual error, learned vs frozen) + README.
 

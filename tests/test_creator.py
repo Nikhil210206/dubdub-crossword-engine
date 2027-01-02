@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from functools import lru_cache
 
 import pytest
 from typer.testing import CliRunner
@@ -76,6 +77,7 @@ def test_answers_get_their_story_sentence_and_headline_flag_from_code():
     assert good["BUMRAH"].in_headline  # in another story's headline, which every reader saw
     assert good["MBAPPE"].in_headline and "Mbappé" in good["MBAPPE"].evidence
     assert good["TRAILER"].topic == "entertainment" and all(c.clues == {} for c in good.values())
+    assert good["KOHLI"].part_of_name and not good["WICKETS"].part_of_name  # "Virat Kohli"
 
 
 @pytest.mark.parametrize(
@@ -254,12 +256,17 @@ def make_one(day, model, **changes):
     return make.make_puzzle(news, candidates, PlayerModel(), model, **{"seed": 0, "puzzle_id": "dev-1", **changes})
 
 
+@lru_cache  # the same words and seed always give the same grids, so the tests can share them
+def _few_layouts(answers, seed, n):
+    return build_layouts(list(answers), seed, n, max_starts=300)
+
+
 @pytest.fixture(autouse=True)
 def fewer_layouts(monkeypatch):
     from crossword.creator import optimise
 
     monkeypatch.setattr(optimise, "LAYOUTS_PER_PUZZLE", 20)
-    monkeypatch.setattr(optimise, "build_layouts_parallel", lambda answers, seed, n: build_layouts(answers, seed, n, max_starts=300))
+    monkeypatch.setattr(optimise, "build_layouts_parallel", lambda answers, seed, n: _few_layouts(tuple(answers), seed, n))
 
 
 def test_a_finished_puzzle_passes_the_official_checker(day):

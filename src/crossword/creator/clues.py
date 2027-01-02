@@ -13,14 +13,13 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from crossword.config import CLUE_WORDS_ASKED, MAX_CLUE_WORDS
-from crossword.creator.candidates import mentions, same_family, sentences
+from crossword.creator.candidates import mentions, name_partners, same_family, sentences
 from crossword.llm.client import LLMClient, Message
 from crossword.models import Article, Candidate, Level
 from crossword.text import fold_accents, gives_away
 
 PASSAGE_WORDS = 110
-# Capitalised only because they start a sentence, so they are not part of a name.
-LINK_WORDS = frozenset("the a an and but for in on at of by to with from as after before when while if his her its their this that".split())
+
 
 PROMPT = """You write clues for a daily news crossword in India. Each clue has two parts, which are joined with a comma:
 - "definition": a plain noun phrase of 2 to 7 words saying what the answer itself is, as a dictionary or a Who's Who would
@@ -125,25 +124,13 @@ def problem_with(clue: str, answer: str, puzzle_answers: Iterable[str], article:
         return f"it contains {leaked}, another answer in the puzzle"
     if re.search(r"(?i)\b(this|the) (article|story|report|headline|passage|text)\b|\b\d+[- ]letters?\b|\banagram\b", clue):
         return "it talks about the article or the letters instead of giving a clue"
-    if partner := next((w for w in words if w.lower() in _name_partners(answer, article)), None):
+    if partner := next((w for w in words if w.lower() in name_partners(answer, article)), None):
         return f'"{partner}" is printed right next to the answer, so it gives the name away'
     if made_up := _numbers(clue) - _numbers(f"{article.title} {article.body}"):
         return f"{', '.join(sorted(made_up))} is not in the text"
     if unknown := _unknown_names(clue, article):
         return f"{', '.join(unknown)} is not in the text"
     return None
-
-
-def _name_partners(answer: str, article: Article) -> set[str]:
-    """Names next to the answer, in lower case: "virat" for KOHLI, "delhi" for CAPITALS.
-
-    A word the article also prints without a capital, such as "studio", is ordinary and gives nothing away.
-    """
-    text = fold_accents(f"{article.title}. {article.body}")
-    before = re.findall(rf"\b([A-Z][a-z]+) (?i:{answer})\b", text)
-    after = re.findall(rf"\b(?i:{answer}) ([A-Z][a-z]+)", text)
-    ordinary = LINK_WORDS | set(re.findall(r"\b[a-z]+\b", text))
-    return {w.lower() for w in before + after} - ordinary
 
 
 def _unknown_names(clue: str, article: Article) -> list[str]:

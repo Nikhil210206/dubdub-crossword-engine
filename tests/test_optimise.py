@@ -13,7 +13,7 @@ from crossword.checker import check_errors
 from crossword.config import MIN_BEST_RATE, PERSONAS
 from crossword.creator.grid import build_layouts
 from crossword.creator.optimise import NoPuzzleError, choose_puzzle, enjoyment
-from crossword.creator.player_model import Observation, PlayerModel, bucket_for
+from crossword.creator.player_model import BUCKETS, Observation, PlayerModel, bucket_for
 from crossword.creator.simulate import simulate
 from crossword.models import Candidate
 
@@ -30,6 +30,7 @@ def make_candidates(seed: int, size: int = 32, topics=TOPICS, **changes) -> list
                 "article_id": f"a{i // 2}",
                 "evidence": "x",
                 "in_headline": rng.random() < 0.5,
+                "part_of_name": i % 3 == 0,
                 "clues": {"easy": "1", "hard": "2"},
                 **changes,
             }
@@ -43,12 +44,16 @@ def layouts_for(candidates, n=60, seed=0):
 
 
 def rate(model, persona, candidate, level):
-    return model.rate(persona.name, bucket_for(persona, candidate.topic, level, candidate.in_headline))
+    return model.rate(persona.name, bucket_for(persona, candidate.topic, level, candidate.in_headline, candidate.part_of_name))
 
 
 def teach(bucket: str, solved: int, missed: int) -> list[Observation]:
     return [
-        Observation(persona=p.name, bucket=bucket, solved=i < solved) for p in PERSONAS for i in range(solved + missed)
+        Observation(persona=p.name, bucket=b, solved=i < solved)
+        for b in (bucket, f"{bucket}/part")
+        if b in BUCKETS
+        for p in PERSONAS
+        for i in range(solved + missed)
     ]
 
 
@@ -175,3 +180,16 @@ def test_missing_a_topic_is_an_error_not_a_bad_puzzle():
     candidates = make_candidates(8, topics=("sports", "entertainment"))
     with pytest.raises(NoPuzzleError, match="current_affairs"):
         choose_puzzle(layouts_for(candidates), candidates, PlayerModel())
+
+
+def test_predictions_use_what_was_learned_about_each_kind_of_word():
+    candidates = make_candidates(3)
+    gap = [
+        Observation(persona=p.name, bucket=b, solved=b.endswith("/part")) for b in BUCKETS for p in PERSONAS for _ in range(6)
+    ]
+    model, by_answer = PlayerModel().updated(gap), {c.answer: c for c in candidates}
+    plan = choose_puzzle(layouts_for(candidates), candidates, model)
+    for persona in PERSONAS:
+        for answer, expected in plan.prediction[persona.name].word_rates.items():
+            assert expected == rate(model, persona, by_answer[answer], plan.levels[answer])
+    assert any(by_answer[a].part_of_name and level == "easy" for a, level in plan.levels.items())  # or this proves nothing

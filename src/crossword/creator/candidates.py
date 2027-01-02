@@ -29,6 +29,9 @@ from crossword.text import fold_accents
 
 TOPIC_NAMES = {"sports": "sports", "entertainment": "entertainment", "current_affairs": "politics, business and technology"}
 
+# Capitalised only because they start a sentence, so they are not part of a name.
+LINK_WORDS = frozenset("the a an and but for in on at of by to with from as after before when while if his her its their this that".split())
+
 # Filled in with .replace, because articles can contain curly brackets.
 PROMPT = """Here are today's {{name}} stories from Indian news sites. Choose {{count}} answers from them for a news crossword.
 
@@ -91,6 +94,18 @@ def mentions(text: str, answer: str) -> int:
     return len(re.findall(rf"(?<![a-z0-9]){answer.lower()}(?![a-z0-9])", fold_accents(text).lower()))
 
 
+def name_partners(answer: str, article: Article) -> set[str]:
+    """Names next to the answer, in lower case: "virat" for KOHLI, "delhi" for CAPITALS.
+
+    A word the article also prints without a capital, such as "studio", is ordinary and gives nothing away.
+    """
+    text = fold_accents(f"{article.title}. {article.body}")
+    before = re.findall(rf"\b([A-Z][a-z]+) (?i:{answer})\b", text)
+    after = re.findall(rf"\b(?i:{answer}) ([A-Z][a-z]+)", text)
+    ordinary = LINK_WORDS | set(re.findall(r"\b[a-z]+\b", text))
+    return {w.lower() for w in before + after} - ordinary
+
+
 def sentences(text: str) -> list[str]:
     return [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
 
@@ -118,6 +133,7 @@ def _candidate(answer: str, article: Article, all_articles: Sequence[Article]) -
         article_id=article.id,
         evidence=evidence,
         in_headline=any(mentions(a.title, answer) for a in all_articles),  # every persona sees every headline
+        part_of_name=bool(name_partners(answer, article)),
     )
 
 

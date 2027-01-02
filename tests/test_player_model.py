@@ -17,26 +17,40 @@ def seen(persona, bucket, solved, missed):
     return [Observation(persona=persona.name, bucket=bucket, solved=i < solved) for i in range(solved + missed)]
 
 
-def test_there_are_six_buckets_and_they_start_at_the_agreed_rates():
+def test_every_bucket_starts_at_the_agreed_rate():
     model = PlayerModel()
-    assert len(BUCKETS) == 6
+    whole = [b for b in BUCKETS if not b.endswith("/part")]
     for persona in PERSONAS:
-        rates = [model.rate(persona.name, b) for b in BUCKETS]
-        assert rates == pytest.approx(list(PRIOR_SOLVE_RATE.values()))
+        assert [model.rate(persona.name, b) for b in whole] == pytest.approx(list(PRIOR_SOLVE_RATE.values()))
+
+
+def test_an_untrained_creator_treats_part_of_a_name_like_any_other_answer():
+    parts = [b for b in BUCKETS if b.endswith("/part")]
+    assert len(parts) == 3
+    for b in parts:
+        assert PlayerModel().rate("sports_fan", b) == PlayerModel().rate("sports_fan", b.removesuffix("/part"))
+
+
+def test_it_can_learn_that_part_of_a_name_is_harder():
+    model = PlayerModel().updated(seen(SPORTS, "headline/easy/shown/part", 1, 7) + seen(SPORTS, "headline/easy/shown", 7, 1))
+    assert model.rate("sports_fan", "headline/easy/shown/part") < 0.4 < 0.8 < model.rate("sports_fan", "headline/easy/shown")
 
 
 @pytest.mark.parametrize(
-    "topic, level, in_headline, expected",
+    "topic, level, in_headline, part_of_name, expected",
     [
-        ("sports", "easy", True, "full/easy"),
-        ("sports", "easy", False, "full/easy"),  # the headline adds nothing for someone who read it all
-        ("entertainment", "easy", True, "headline/easy/shown"),
-        ("entertainment", "hard", False, "headline/hard/hidden"),
-        ("other", "easy", False, "headline/easy/hidden"),  # nobody reads "other" in full
+        ("sports", "easy", True, False, "full/easy"),
+        ("sports", "easy", False, False, "full/easy"),  # the headline adds nothing for someone who read it all
+        ("sports", "easy", True, True, "full/easy/part"),
+        ("sports", "hard", True, True, "full/hard"),  # too few hard clues to split
+        ("entertainment", "easy", True, False, "headline/easy/shown"),
+        ("entertainment", "easy", True, True, "headline/easy/shown/part"),
+        ("entertainment", "hard", False, True, "headline/hard/hidden"),
+        ("other", "easy", False, False, "headline/easy/hidden"),  # nobody reads "other" in full
     ],
 )
-def test_bucket_for_a_sports_fan(topic, level, in_headline, expected):
-    assert bucket_for(SPORTS, topic, level, in_headline) == expected
+def test_bucket_for_a_sports_fan(topic, level, in_headline, part_of_name, expected):
+    assert bucket_for(SPORTS, topic, level, in_headline, part_of_name) == expected
 
 
 def test_own_results_count_in_full_and_other_personas_count_half():
@@ -55,7 +69,7 @@ def test_updating_never_changes_the_original_model():
 
 
 def test_words_never_attempted_after_a_give_up_are_left_out():
-    words = {"1A": ("sports", "easy", True), "2D": ("other", "hard", False), "3A": ("sports", "hard", False)}
+    words = {"1A": ("sports", "easy", True, True), "2D": ("other", "hard", False, False), "3A": ("sports", "hard", False, False)}
     play = Play(
         persona="sports_fan",
         attempts=[Attempt(word="1A", guess="GOAL"), Attempt(word="2D", guess="")],
@@ -64,7 +78,7 @@ def test_words_never_attempted_after_a_give_up_are_left_out():
     )
     found = observations_from(play, words, answers={"1A": "GOAL", "2D": "OWLS", "3A": "CATCH"})
     assert found == [
-        Observation(persona="sports_fan", bucket="full/easy", solved=True),
+        Observation(persona="sports_fan", bucket="full/easy/part", solved=True),
         Observation(persona="sports_fan", bucket="headline/hard/hidden", solved=False),
     ]
 
