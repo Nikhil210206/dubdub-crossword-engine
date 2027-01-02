@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ import openai
 from pydantic import BaseModel, ValidationError
 
 from crossword.config import LLM_CACHE_DIR, ModelSpec, ollama_host
+from crossword.llm import ledger
 from crossword.llm.cache import DiskCache, request_hash
 from crossword.llm.ratelimit import RateLimiter
 
@@ -22,6 +24,7 @@ T = TypeVar("T", bound=BaseModel)
 Message = dict[str, str]
 
 MAX_ATTEMPTS = 3
+MAX_LIMIT_WAIT = 3 * 3600.0  # seconds one call may wait for a provider's limit to free up, for overnight runs
 CHARS_PER_TOKEN = 3.5  # deliberately low, so token estimates err on the high side
 _COMPAT_ENDPOINTS = {
     "cerebras": ("https://api.cerebras.ai/v1", "CEREBRAS_API_KEY"),
@@ -35,6 +38,10 @@ class LLMError(RuntimeError):
 
 class InvalidOutputError(LLMError):
     """The model answered, but never with JSON we can use."""
+
+
+class _BadReply(Exception):
+    """One unusable answer. Another seed may do better."""
 
 
 @dataclass(frozen=True)
@@ -79,9 +86,11 @@ def _call_compat(spec: ModelSpec, messages: list[Message], name: str, schema: di
     api_key = os.getenv(key_name)
     if not api_key:
         raise LLMError(f"{key_name} is not set. Add it to .env")
-    client = openai.OpenAI(base_url=base_url, api_key=api_key, max_retries=5, timeout=180)
+    client = openai.OpenAI(base_url=base_url, api_key=api_key, max_retries=2, timeout=180)
     try:
-        reply = client.chat.completions.create(
+        reply = _when_allowed(
+            spec,
+            client.chat.completions.create,
             model=spec.model,
             messages=messages,
             temperature=spec.temperature,
@@ -90,14 +99,44 @@ def _call_compat(spec: ModelSpec, messages: list[Message], name: str, schema: di
             response_format={"type": "json_schema", "json_schema": {"name": name, "strict": True, "schema": schema}},
             **spec.options,
         )
+    except openai.BadRequestError as exc:
+        if exc.code == "json_validate_failed":
+            raise _BadReply("its JSON did not match the schema") from None
+        raise _explained(spec, exc) from None
     except openai.OpenAIError as exc:
-        # Type and status only: a provider's own message can repeat part of the key.
-        status = getattr(exc, "status_code", None)
-        reason = type(exc).__name__ + (f", HTTP {status}" if status else "")
-        raise LLMError(f"{spec.provider} call to {spec.model} failed ({reason})") from None
+        raise _explained(spec, exc) from None
     if reply.choices[0].finish_reason == "length":
-        raise LLMError(f"{spec.model} ran out of output tokens ({spec.max_output_tokens})")
+        raise _BadReply(f"it ran out of output tokens ({spec.max_output_tokens})")
     return RawReply(reply.choices[0].message.content or "", reply.usage.prompt_tokens, reply.usage.completion_tokens)
+
+
+def _explained(spec: ModelSpec, exc: openai.OpenAIError) -> LLMError:
+    """Type and status only: a provider's own message can repeat part of the key."""
+    status = getattr(exc, "status_code", None)
+    reason = type(exc).__name__ + (f", HTTP {status}" if status else "")
+    return LLMError(f"{spec.provider} call to {spec.model} failed ({reason})")
+
+
+def _when_allowed(spec: ModelSpec, call: Callable, **request):
+    """Waits as long as the provider asks when a limit is used up, so an unattended run carries on by itself."""
+    waited = 0.0
+    while True:
+        try:
+            return call(**request)
+        except openai.RateLimitError as exc:
+            try:
+                wait = float(exc.response.headers.get("retry-after", 60)) + 1
+            except ValueError:
+                wait = 61.0
+            if waited + wait > MAX_LIMIT_WAIT:
+                raise LLMError(
+                    f"{spec.provider}'s limit for {spec.model} is used up for about {wait / 60:.0f} more minutes. "
+                    "Finished calls are saved, so running the same command later carries on from here"
+                ) from None
+            if wait > 30:
+                print(f"Waiting {wait / 60:.1f} min for {spec.provider}'s limit...", file=sys.stderr, flush=True)
+            time.sleep(wait)
+            waited += wait
 
 
 def ollama_body(spec: ModelSpec, messages: list[Message], schema: dict, seed: int) -> dict:
@@ -199,9 +238,15 @@ class LLMClient:
             except ValueError as exc:
                 raise LLMError(f"{self.spec.provider}: {exc}") from exc
             # At temperature 0 the same seed would repeat the same bad output, so step it.
-            reply = call(self.spec, messages, output.__name__, schema, self.spec.seed + attempt)
+            try:
+                reply = call(self.spec, messages, output.__name__, schema, self.spec.seed + attempt)
+            except _BadReply as exc:
+                problem = exc
+                continue
+            self.limiter.settle(reply.prompt_tokens + reply.output_tokens)
+            ledger.record(self.cache.root, self.spec, reply.prompt_tokens, reply.output_tokens)
             try:
                 return output.model_validate_json(reply.text), reply
             except (ValidationError, json.JSONDecodeError) as exc:
                 problem = exc
-        raise InvalidOutputError(f"{self.spec.model} gave invalid JSON {MAX_ATTEMPTS} times: {problem}")
+        raise InvalidOutputError(f"{self.spec.model} gave no usable answer {MAX_ATTEMPTS} times: {problem}")

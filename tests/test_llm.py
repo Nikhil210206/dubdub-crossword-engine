@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from crossword.config import ModelSpec
 from crossword.llm import client as client_module
+from crossword.llm import ledger
 from crossword.llm.cache import DiskCache, request_hash
 from crossword.llm.client import LLMClient, LLMError, RawReply, strict_schema
 from crossword.llm.ratelimit import RateLimiter
@@ -83,6 +84,62 @@ def test_missing_key_gives_a_clear_error(tmp_path, monkeypatch):
     spec = ModelSpec(provider="cerebras", model="m", max_output_tokens=10)
     with pytest.raises(LLMError, match="CEREBRAS_API_KEY is not set"):
         LLMClient(spec, DiskCache(tmp_path)).ask(MESSAGES, Answer)
+
+
+def groq(tmp_path, monkeypatch, *replies, **changes):
+    """A client whose provider answers with these (status, headers, body) replies in turn. Returns the waits too."""
+    left, waits = list(replies), []
+    transport = httpx.MockTransport(lambda request: httpx.Response(left[0][0], headers=left[0][1], json=left.pop(0)[2]))
+    real = openai.OpenAI
+    monkeypatch.setattr(openai, "OpenAI", lambda **kw: real(**kw | {"max_retries": 0}, http_client=httpx.Client(transport=transport)))
+    monkeypatch.setattr(client_module.time, "sleep", waits.append)
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    spec = ModelSpec(provider="groq", model="m", max_output_tokens=50, **changes)
+    return LLMClient(spec, DiskCache(tmp_path)), waits
+
+
+def good(text='{"value": 5, "items": []}', finish="stop"):
+    choice = {"index": 0, "finish_reason": finish, "message": {"role": "assistant", "content": text}}
+    usage = {"prompt_tokens": 30, "completion_tokens": 12, "total_tokens": 42}
+    return 200, {}, {"id": "x", "object": "chat.completion", "created": 1, "model": "m", "choices": [choice], "usage": usage}
+
+
+def busy(seconds):
+    return 429, {"retry-after": str(seconds)}, {"error": {"message": "org_secret is over its limit"}}
+
+
+def test_a_used_up_limit_is_waited_out(tmp_path, monkeypatch):
+    llm, waits = groq(tmp_path, monkeypatch, busy(7), busy(600), good())
+    assert llm.ask(MESSAGES, Answer).value == 5 and waits == [8, 601]
+
+
+def test_a_very_long_wait_stops_with_a_clear_message(tmp_path, monkeypatch):
+    llm, waits = groq(tmp_path, monkeypatch, busy(9000), busy(9000))
+    with pytest.raises(LLMError, match="carries on from here") as caught:
+        llm.ask(MESSAGES, Answer)
+    assert waits == [9001] and "org_secret" not in str(caught.value)
+
+
+def test_cut_off_or_badly_formed_answers_get_another_try(tmp_path, monkeypatch):
+    bad_json = (400, {}, {"error": {"message": "x", "code": "json_validate_failed"}})
+    llm, _ = groq(tmp_path, monkeypatch, good('{"value"', "length"), bad_json, good())
+    assert llm.ask(MESSAGES, Answer).value == 5
+
+
+def test_the_minute_limit_counts_what_a_call_really_used(tmp_path, monkeypatch):
+    llm, _ = groq(tmp_path, monkeypatch, good(), tokens_per_minute=100)
+    llm.ask(MESSAGES, Answer)
+    assert [tokens for _, tokens in llm.limiter._calls] == [42]
+
+
+def test_usage_is_counted_but_not_for_saved_replies(tmp_path, monkeypatch):
+    llm, _ = groq(tmp_path, monkeypatch, good(), good())
+    llm.ask(MESSAGES, Answer), llm.ask(MESSAGES, Answer)
+    assert ledger.used_in_last_day(tmp_path, llm.spec) == (1, 42)
+    real = ledger.time.time()
+    monkeypatch.setattr(ledger.time, "time", lambda: real + ledger.DAY_SECONDS + 1)
+    assert ledger.used_in_last_day(tmp_path, llm.spec) == (0, 0)
+    assert "SECRET" not in (tmp_path / "usage.jsonl").read_text()
 
 
 @pytest.mark.parametrize("status, kind", [(401, "AuthenticationError"), (404, "NotFoundError")])
@@ -163,3 +220,11 @@ def test_limiter_refuses_a_call_that_can_never_fit():
     lim, _ = limiter(5, 100)
     with pytest.raises(ValueError, match="split it"):
         lim.acquire(101)
+
+
+def test_a_call_that_used_less_than_it_reserved_frees_the_rest():
+    lim, clock = limiter(None, 100)
+    lim.acquire(90)
+    lim.settle(20)
+    lim.acquire(80)
+    assert clock.slept == []

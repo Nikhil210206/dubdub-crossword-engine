@@ -29,14 +29,14 @@ class Article(StrictModel):
 
 
 class Candidate(StrictModel):
-    """A possible answer from the day's news, with the clue variants that passed every check."""
+    """A possible answer from the day's news."""
 
     answer: str = Field(pattern=r"^[A-Z]{3,9}$")
     topic: Topic
     article_id: str
     evidence: str
     in_headline: bool
-    clues: dict[Level, str] = Field(min_length=1)
+    clues: dict[Level, str] = {}  # normally empty: clues are written after the grid is chosen
 
 
 class Source(StrictModel):

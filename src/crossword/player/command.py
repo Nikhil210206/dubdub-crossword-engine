@@ -76,6 +76,15 @@ def summary(play: Play) -> str:
     return f"{play.persona}: solved {play.words_solved} of {WORDS_PER_PUZZLE} ({band}){', gave up' if play.gave_up else ''}"
 
 
+def save_moves(out: Path, moves: dict[str, list[Move]]) -> None:
+    """Keeps what the official format has no room for: confidence, and guesses that did not fit.
+
+    Not named .json, so that running the checker on a folder's *.json files sees puzzles only.
+    """
+    lines = [json.dumps({"persona": name} | m.model_dump(mode="json"), ensure_ascii=False) for name, made in moves.items() for m in made]
+    out.with_suffix(".moves.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def play_file(
     puzzle_path: Path, names: list[str], news: Path | None, out: Path | None, verbose: bool, live: bool, echo: Echo
 ) -> None:
@@ -90,11 +99,11 @@ def play_file(
     puzzle, day = _load(puzzle_path, news)
     client = player_client(use_cache=not live)
 
-    plays = []
+    plays, moves = [], {}
     for persona in personas:
         echo(f"\n{persona.name} (stops after {persona.miss_limit} misses in a row)")
         show = lambda move, game: echo(describe_move(len(game.attempts), move, game)) if verbose else None
-        play, _ = PersonaPlayer(persona, client).play(puzzle.words, day.articles, show)
+        play, moves[persona.name] = PersonaPlayer(persona, client).play(puzzle.words, day.articles, show)
         plays.append(play)
         echo(f"  {summary(play)}")
 
@@ -105,4 +114,5 @@ def play_file(
         if out:
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(json.dumps(played, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            save_moves(out, moves)
             echo(f"Saved to {out}")

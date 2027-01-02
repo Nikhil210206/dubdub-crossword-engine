@@ -83,7 +83,7 @@ Read these first, in this order:
 - News: Common Crawl's news archive (CC-NEWS), read with httpx. No key or account. Not NewsAPI.ai (needs a college or work email), not the Guardian (its terms ban AI use and keeping content over 24 hours), not World News API (its terms ban storing articles).
 - The outlet list, topic rules and page filters in `src/crossword/news/` are tuned on the dev days only (a few generic junk filters came from an earlier feasibility sample that included 22, 24, 27 Dec and 1 Jan). Never print or read headlines from the final days while building.
 - LLM access goes through one small client (`src/crossword/llm/client.py`) with JSON output, retries and the disk cache. Models are set in `config.py` and can be swapped via `.env`.
-- Use a different model provider for the player than for the creator: `gpt-oss-120b` on Cerebras creates, `qwen3:8b` plays locally in Ollama. Only send article text to providers that don't train on it.
+- Use a different model provider for the player than for the creator: `gpt-oss-120b` on Groq's free tier creates (8K tokens a minute, 200K tokens and 100 calls a day, so keep prompts small), `qwen3:8b` plays locally in Ollama. Only send article text to providers that don't train on it.
 - Use type hints and small functions. Write comments only where the logic is not obvious.
 - Use a seeded RNG (`random.Random(seed)`) for grid search and simulation. Never use the global random module.
 

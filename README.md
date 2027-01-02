@@ -22,8 +22,8 @@ The goal is a puzzle that is neither too easy nor too hard: **every reader solve
 | Frozen player and `play` command | Built |
 | Player model, exact simulator, puzzle optimiser | Built, tested on made-up players only |
 | News fetching (`fetch`) | Built |
-| Finding answers and writing clues | Next |
-| `train`, `baseline`, `evaluate`, `final`, `report` | Not built yet |
+| Finding answers and writing clues (`create`) | Built, and tried on development days |
+| `train`, `baseline`, `evaluate`, `final`, `report` | Next |
 
 There are no real training results yet.
 
@@ -65,8 +65,8 @@ uv run python -m crossword doctor
 
 | Variable | For |
 |---|---|
-| `CEREBRAS_API_KEY` | The creator's model |
-| `GROQ_API_KEY` | Optional fallback for the creator. Set `CREATOR_PROVIDER=groq` to use it |
+| `GROQ_API_KEY` | The creator's model. Free from [console.groq.com/keys](https://console.groq.com/keys), no card needed |
+| `CEREBRAS_API_KEY` | Optional: the same model with higher limits. Set `CREATOR_PROVIDER=cerebras` to use it |
 
 `doctor` never prints a key, and `.env` is never committed.
 
@@ -76,6 +76,7 @@ uv run python -m crossword doctor
 |---|---|
 | `doctor` | Checks the key, the models, the news archive and the starter files |
 | `fetch --dates DAYS` | Downloads and cleans the news. Takes `2026-12-18..2026-12-21` or days separated by commas |
+| `create --date DAY` | Makes one puzzle with the untrained creator. Development days only |
 | `play --puzzle FILE` | Plays a puzzle and runs the official checker on the result |
 
 `fetch` shows counts only, never headlines, so nobody can tune anything on the final days. It downloads roughly 0.4 to 1.2 GB for each day, keeps only the articles, and carries on where it stopped if interrupted.
@@ -97,13 +98,17 @@ uv run python starter/check_puzzle.py path/to/puzzle.json
 
 **News.** Articles come from [Common Crawl's news archive](https://commoncrawl.org/blog/news-dataset-available), which is free and needs no account. `fetch` reads equal slices of every archive file for the day and keeps pages from a fixed list of recognised outlets, mainly Indian. It then drops paywalled pages, other languages, repeats, adverts and things like horoscopes and ticket guides. Each day ends up with 12 articles for each main topic and 4 others, with at most 5 from one outlet per topic where possible. Published archive files are not edited, so anyone can rebuild the same articles for as long as Common Crawl keeps them online.
 
+**Finding answers.** The model reads the start of each article and names a story and a word. Code checks the rest: the word must really be in that story, be a single word of 4 to 9 letters, be in the headline or mentioned at least twice, and not be the subject of a story in another topic.
+
+**Writing clues.** Clues are written after the grid is chosen, for its 8 words only, which saves more than half the tokens. Each word gets a clue and a spare. The model writes each clue as two parts, a plain definition and a news detail, and code joins them, so a clue always says what the answer is. Code refuses clues that contain any answer, a close relative of it or the rest of its name ("Virat" for KOHLI), run past 18 words, or use a name or number that is not in the article. A word with no working clue is swapped out.
+
 **Playing.** The player guesses every open clue and says how sure it is, then plays its surest guess that fits. It is told straight away if it was right. Right answers fill in crossing letters, and it stops at its miss limit.
 
 **Learning.** The creator keeps its own estimate of how likely each reader is to solve a word. The estimate depends on three things: whether the reader saw the full article, whether the clue is easy or hard, and whether the answer was in the headline. After each round it updates these estimates from the plays. Words never reached because a reader gave up are left out.
 
 **Choosing a puzzle.** The creator builds up to 1,000 valid grids and works out the exact chance that each reader lands on 5 or 6. It picks the best one, with two rules: every reader gets at least one word from their own topic, and every word must be one that somebody is likely to solve. It never tests a puzzle on the real player first.
 
-**Models.** The creator is `gpt-oss-120b` on Cerebras. The player is `qwen3:8b`, running locally in Ollama with temperature 0 and pinned weights. Using two different models means the creator can't simply agree with itself.
+**Models.** The creator is `gpt-oss-120b` on Groq's free tier (200,000 tokens and 100 calls a day). A day's puzzle costs about 16,000 tokens. When a limit is used up, the run waits, and finished calls are never paid for twice. The player is `qwen3:8b`, running locally in Ollama with temperature 0 and pinned weights. Using two different models means the creator can't simply agree with itself.
 
 **Safeguards**
 - Every puzzle must pass the official checker before it is played or saved.
@@ -123,7 +128,7 @@ src/crossword/
   llm/                model client, saved replies, rate limits
   news/               archive reader, page cleaning, topics, picking a day's articles
   player/             the frozen player and the rules of play
-  creator/            grid builder, player model, simulator, optimiser
+  creator/            answers, clues, grid builder, player model, simulator, optimiser
 tests/
 ```
 
@@ -144,9 +149,12 @@ All days are calendar days in India (IST), and the four groups never overlap.
 - The cleaning rules were tuned on the development days. An early feasibility sample that also included 22, 24 and 27 Dec and 1 Jan prompted a few generic filters for pages that are not news, such as puzzle hints and ticket guides.
 - A story's topic is the section its outlet filed it under. City news, health, education and lifestyle count as `other`.
 - Each reader gets one attempt per word and never goes back to a miss. The checker would allow more.
-- A guess that cannot fit (wrong length or clashing letters) gets one retry, then counts as an empty guess. Rejected guesses are not part of the puzzle file.
+- A guess that cannot fit (wrong length or clashing letters) gets one retry, then counts as an empty guess. The puzzle format has no room for rejected guesses, so `play --out FILE` saves them beside it in a `.moves.jsonl` file.
 - `gave_up` is true when the miss limit is reached, even on the last word. The official checker requires this.
 - Stories outside the three main topics are headline-only for every reader.
+- An answer that is also the subject of a story in another main topic is dropped, because it would be easier than its topic suggests.
+- The creator reads the first 180 words of each story (fewer on a day with very long ones), while the player reads up to 450. This keeps each call inside Groq's 8,000 tokens a minute.
 - Accents are ignored, so BEYONCE is the answer for "Beyoncé". A clue containing "Beyoncé" counts as giving that answer away, although the official checker would allow it.
 - The creator's odds assume the player tries its likeliest words first and that words are solved independently.
+- Code can check that a clue's names and numbers come from the article, but not that every statement is true. Clues are never edited by hand, so a wrong one is reported instead.
 - "Somebody is likely to solve it" means at least one reader has a predicted chance of 50% or more.

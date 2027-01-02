@@ -63,6 +63,14 @@ OTHER_ARTICLES = 4
 MAX_ARTICLE_WORDS = 450
 MIN_ARTICLE_WORDS = 120
 
+# --- Finding answers and writing clues ---
+CREATOR_READS_WORDS = 180  # from the start of each article, to fit Groq's 8,000 tokens a minute
+ANSWERS_PER_TOPIC = 12
+TOO_COMMON = 5.5  # wordfreq's Zipf scale: drops PEOPLE and YEAR, keeps INDIA and COURT
+CLUE_WORDS_ASKED = 14
+MAX_CLUE_WORDS = 18  # a good clue that runs a little over is not worth another call
+MAX_SWAPS = 4  # times a word whose clues all fail may be replaced before giving up
+
 # --- Creator's starting beliefs about solve rates ---
 # Written down on 31 Dec 2026, before any puzzle was played. Never tune these on
 # play results: they define the frozen baseline.
@@ -103,20 +111,31 @@ class ModelSpec:
     tokens_per_minute: int | None = None
 
 
-# Free-tier limits read from the providers' docs on 31 Dec 2026. Each call reserves its full
-# output allowance, so that must leave room for the prompt inside the per-minute limit.
+# Free-tier limits read from the providers' docs on 31 Dec 2026 and 2 Jan 2027. Each call reserves its
+# full output allowance, so that must leave room for the prompt inside the per-minute limit.
+# Groq also allows only 100 calls a day. Thinking counts as output, so it is kept low there.
 _CREATORS = {
-    "cerebras": ModelSpec("cerebras", "gpt-oss-120b", 8_000, requests_per_minute=5, tokens_per_minute=30_000),
-    "groq": ModelSpec("groq", "openai/gpt-oss-120b", 3_000, requests_per_minute=10, tokens_per_minute=8_000),
+    "groq": ModelSpec(
+        "groq", "openai/gpt-oss-120b", 3_000, options={"reasoning_effort": "low"},
+        requests_per_minute=10, tokens_per_minute=8_000,
+    ),
+    "cerebras": ModelSpec(
+        "cerebras", "gpt-oss-120b", 8_000, options={"reasoning_effort": "medium"},
+        requests_per_minute=5, tokens_per_minute=30_000,
+    ),
 }
 
 
+# Kept apart from ModelSpec, which is part of the frozen player's hash.
+TOKENS_PER_DAY = {"groq": 200_000, "cerebras": 1_000_000}
+
+
 def creator_spec() -> ModelSpec:
-    provider = os.getenv("CREATOR_PROVIDER") or "cerebras"
+    provider = os.getenv("CREATOR_PROVIDER") or "groq"
     if provider not in _CREATORS:
         raise ValueError(f"CREATOR_PROVIDER must be one of {sorted(_CREATORS)}, not {provider!r}")
     spec = _CREATORS[provider]
-    return replace(spec, model=os.getenv("CREATOR_MODEL") or spec.model, options={"reasoning_effort": "medium"})
+    return replace(spec, model=os.getenv("CREATOR_MODEL") or spec.model)
 
 
 # The player is frozen: nothing here is read from the environment. The digest pins

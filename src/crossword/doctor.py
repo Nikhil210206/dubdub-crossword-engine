@@ -12,8 +12,9 @@ import httpx
 from pydantic import BaseModel
 
 from crossword.checker import STARTER_SHA256
-from crossword.config import NEWS_TZ, STARTER_DIR, creator_spec
+from crossword.config import LLM_CACHE_DIR, NEWS_TZ, STARTER_DIR, TOKENS_PER_DAY, creator_spec
 from crossword.llm.client import LLMClient
+from crossword.llm.ledger import used_in_last_day
 from crossword.news.commoncrawl import file_start, listing_for
 from crossword.player.identity import verify_player_model
 
@@ -52,7 +53,11 @@ def _creator() -> str:
     spec = replace(creator_spec(), max_output_tokens=500)
     client = LLMClient(spec, use_cache=False)
     reply = client.ask([{"role": "user", "content": "What is the capital of France? Reply in JSON."}], _Ping)
-    return f"{spec.model} on {spec.provider} answered {reply.capital!r} in {client.last_usage.seconds:.1f}s"
+    calls, tokens = used_in_last_day(LLM_CACHE_DIR, spec)
+    return (
+        f"{spec.model} on {spec.provider} answered {reply.capital!r} in {client.last_usage.seconds:.1f}s. "
+        f"Used in the last 24 hours: {tokens:,} of {TOKENS_PER_DAY[spec.provider]:,} tokens in {calls} calls"
+    )
 
 
 def _player() -> str:

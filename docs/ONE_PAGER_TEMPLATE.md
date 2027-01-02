@@ -14,10 +14,15 @@ A creator agent that turns a day's news into a 9×9, 8-word crossword and learns
   - instant right/wrong feedback, and crossing letters fill in
   - stops at its miss limit
 - **Creator's player model:** Beta-Binomial solve-rates in 6 shared buckets (reads full article or not × easy/hard clue × answer in headline), where a persona's own results count in full and the other two count half. It's stable with only 24 observations per round, and it tracks uncertainty. Words never attempted because of a give-up are censored.
+- **Creator model:** `gpt-oss-120b` on Groq's free tier, which keeps no inputs by default. Its daily limit shaped the design: the model only names a word and its story, code does the checking, and clues are written for the 8 chosen words instead of all 30 or so answers.
+- **Clue quality:** reading the first puzzles beside their articles showed four faults: giving away half a name ("Virat" for KOHLI), invented places, clues written like headlines, and a manager given the wrong club. Code now refuses the first two. For the others, the model fills in two boxes (a plain definition and a news detail) that code joins, and words mentioned only in passing are dropped. Asking for this in words alone did not work: clues kept coming back as headlines, and readers solved only 5 of 17 easy ones on 20 Dec. With two boxes they solved 15 of 18 on the same day (5 of the 8 words changed too).
 - **Optimising for the target directly:** searches grid layouts × easy/hard clue variants to maximise each persona's exact P(5–6 solved). Every puzzle must have a word for each fan and no word nobody can solve, because "6 easy + 2 impossible" scores just as well but is dull to play.
 - **3-level self-improvement:** calibrate the model → re-plan the mix → reflect and rewrite clue lessons. All automatic and versioned per round.
 
 ## What I rejected and why
+- Letting the model think longer about clues: it nearly doubled the cost and did not fix the one false clue.
+- Writing easy and hard clues for every possible answer: more than twice the tokens, for clues that are mostly thrown away.
+- Cerebras for the creator: the same model with higher limits, but it needs a card on file.
 - Testing candidate puzzles on the real player before publishing: it leaks the grader, so the "learning" would be trial and error.
 - Fine-tuning a model: too little data in 5 rounds.
 - The Guardian API: its terms ban using content with AI and keeping it over 24 hours.

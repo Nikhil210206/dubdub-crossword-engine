@@ -6,6 +6,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 # LLM cache and news hold or depend on article text, so they are never committed.
-# runs/, state/ and outputs/ are committed on purpose: they are the evidence.
+# runs/, state/ and outputs/ are committed on purpose: they are the evidence. runs/dev/ is only practice.
+runs/dev/
 .cache/
 data/news/

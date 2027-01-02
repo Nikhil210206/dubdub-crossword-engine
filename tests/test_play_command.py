@@ -35,6 +35,9 @@ def test_plays_all_personas_checks_and_saves(run, tmp_path):
     assert "Official checker: PASS" in result.output
     saved = json.loads(out.read_text())
     assert check_errors(saved) == [] and [len(p["attempts"]) for p in saved["plays"]] == [3, 4, 6]
+    moves = [json.loads(line) for line in (tmp_path / "played.moves.jsonl").read_text().splitlines()]
+    assert len(moves) == 3 + 4 + 6 and {"persona", "confidence", "rejected"} <= set(moves[0])
+    assert list(tmp_path.glob("*.json")) == [out]  # the checker is run on *.json, so only puzzles may match
 
 
 @pytest.mark.parametrize(

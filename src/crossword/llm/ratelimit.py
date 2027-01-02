@@ -34,6 +34,12 @@ class RateLimiter:
                 self._sleep(wait)
             self._calls.append((self._clock(), tokens))
 
+    def settle(self, tokens: int) -> None:
+        """Replaces the last call's reservation with what it really used, so the next call waits less."""
+        with self._lock:
+            if self._calls:
+                self._calls[-1] = (self._calls[-1][0], tokens)
+
     def _wait_time(self, tokens: int) -> float:
         now = self._clock()
         while self._calls and now - self._calls[0][0] >= WINDOW_SECONDS:

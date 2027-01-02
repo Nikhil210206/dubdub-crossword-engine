@@ -60,7 +60,9 @@ def _fits_the_brief(words: Sequence[Candidate]) -> bool:
 
 
 def _usable_levels(word: Candidate, puzzle: Sequence[Candidate]) -> list[Level]:
-    """Clue variants that don't contain any answer in the puzzle, the word's own included."""
+    """Both levels if no clues exist yet. Otherwise those that don't contain any answer in the puzzle."""
+    if not word.clues:
+        return list(LEVELS)
     return [
         level for level in LEVELS if level in word.clues and not any(gives_away(word.clues[level], w.answer) for w in puzzle)
     ]
@@ -107,7 +109,7 @@ def choose_puzzle(layouts: Sequence[Layout], candidates: Sequence[Candidate], mo
     rates = {
         (c.answer, level): tuple(model.rate(p.name, bucket_for(p, c.topic, level, c.in_headline)) for p in PERSONAS)
         for c in candidates
-        for level in c.clues
+        for level in c.clues or LEVELS
     }
     found = _search(layouts, by_answer, rates, MIN_BEST_RATE)
     relaxed = found is None

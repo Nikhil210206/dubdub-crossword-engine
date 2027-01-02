@@ -44,6 +44,23 @@ def fetch(
 
 
 @app.command()
+def create(
+    date: Annotated[str, typer.Option(help="A development day, 2026-12-18 to 2026-12-21")],
+    seed: Annotated[int, typer.Option(help="Changes which grids are tried, nothing else")] = 0,
+) -> None:
+    """Make one puzzle with the untrained creator, to try things out on a development day."""
+    from crossword.creator.command import CreateError, create_dev_puzzle
+    from crossword.creator.optimise import NoPuzzleError
+    from crossword.llm.client import LLMError
+
+    try:
+        create_dev_puzzle(date, seed, typer.echo)
+    except (CreateError, NoPuzzleError, LLMError) as exc:
+        typer.echo(f"Cannot create: {exc}", err=True)
+        raise typer.Exit(1) from exc
+
+
+@app.command()
 def play(
     puzzle: Annotated[Path, typer.Option(help="Puzzle JSON file. It is never modified.")],
     persona: Annotated[str, typer.Option(help="sports_fan, entertainment_fan, current_affairs_fan or all")] = "all",
